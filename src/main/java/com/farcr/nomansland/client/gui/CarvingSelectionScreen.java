@@ -6,6 +6,7 @@ import com.farcr.nomansland.common.carving.CarvingType;
 import com.farcr.nomansland.common.registry.NMLRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -17,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,17 +106,12 @@ public class CarvingSelectionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if(button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            CarvingClientHandler handler = CarvingClientHandler.instance;
-
-            CarvingType type = this.types.get(this.selectedIndex);
-            ResourceLocation id = NMLRegistries.CARVING_TYPE.getKey(type);
-            handler.startChisel(this.startPos, this.face, this.hand, id);
-
-            this.onClose();
+        Options options = Minecraft.getInstance().options;
+        if (options.keyUse.matchesMouse(button)) {
+            this.confirm();
             return true;
         }
-        if(button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (options.keyAttack.matchesMouse(button)) {
             this.onClose();
             return true;
         }
@@ -125,16 +120,38 @@ public class CarvingSelectionScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_9) {
-            int lastSelected = this.selectedIndex;
-            this.selectedIndex = Math.clamp(keyCode - GLFW.GLFW_KEY_1, 0, this.types.size() - 1);
-            lastSelectedType = this.types.get(this.selectedIndex);
-            if (this.selectedIndex != lastSelected) {
-                Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value, 0.3f, 1.1f);
-            }
+        Options options = Minecraft.getInstance().options;
+        if (options.keyUse.matches(keyCode, scanCode)) {
+            this.confirm();
             return true;
         }
+        if (options.keyAttack.matches(keyCode, scanCode)) {
+            this.onClose();
+            return true;
+        }
+        for (int slot = 0; slot < options.keyHotbarSlots.length; slot++) {
+            if (options.keyHotbarSlots[slot].matches(keyCode, scanCode)) {
+                this.select(slot);
+                return true;
+            }
+        }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private void confirm() {
+        CarvingType type = this.types.get(this.selectedIndex);
+        ResourceLocation id = NMLRegistries.CARVING_TYPE.getKey(type);
+        CarvingClientHandler.instance.startChisel(this.startPos, this.face, this.hand, id);
+        this.onClose();
+    }
+
+    private void select(int slot) {
+        int lastSelected = this.selectedIndex;
+        this.selectedIndex = Math.clamp(slot, 0, this.types.size() - 1);
+        lastSelectedType = this.types.get(this.selectedIndex);
+        if (this.selectedIndex != lastSelected) {
+            Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value, 0.3f, 1.1f);
+        }
     }
 
     @Override

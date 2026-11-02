@@ -1,3 +1,4 @@
 - Further nerfed Ancestral Oath Sword blocking and Stasis
 - Fixed path blocks turning into dirt from replaceable blocks
 - Added config options for the upper atmosphere heights
+- The Chisel now respects keybinds
