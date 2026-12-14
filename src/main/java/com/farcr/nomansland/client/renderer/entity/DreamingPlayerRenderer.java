@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
@@ -40,7 +41,9 @@ public class DreamingPlayerRenderer extends EntityRenderer<DreamingPlayer> {
                 playerinfo.getProfile()
             );
 
-            player.clientOnlyRemotePlayer.load(snapshot.compoundTag());
+            CompoundTag tag = snapshot.compoundTag().copy();
+            tag.remove("LoginPoint");
+            player.clientOnlyRemotePlayer.load(tag);
             player.getSleepingPos().ifPresent(player.clientOnlyRemotePlayer::startSleeping);
             player.clientOnlyRemotePlayer.getEntityData().set(Player.DATA_PLAYER_MODE_CUSTOMISATION, snapshot.playerModelCustomization());
         }

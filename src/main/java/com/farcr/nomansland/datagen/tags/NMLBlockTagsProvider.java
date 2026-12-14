@@ -160,6 +160,9 @@ public class NMLBlockTagsProvider extends BlockTagsProvider {
                 Tags.Blocks.CLUSTERS
         );
 
+        tag(Tags.Blocks.BUDDING_BLOCKS).add(NMLBlocks.BUDDING_QUARTZITE.block());
+        tag(Tags.Blocks.BUDS).add(NMLBlocks.SMALL_QUARTZITE_BUD.block(), NMLBlocks.MEDIUM_QUARTZITE_BUD.block(), NMLBlocks.LARGE_QUARTZITE_BUD.block());
+
         addToTags(NMLBlocks.CUT_VINE.get(), BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH, BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH);
         addToTags(NMLBlocks.SEASHELLS.get(), BlockTags.COMBINATION_STEP_SOUND_BLOCKS);
         addToTags(NMLBlocks.FROSTED_GRASS.get(), BlockTags.COMBINATION_STEP_SOUND_BLOCKS);

@@ -12,6 +12,7 @@ public class SculkAmbienceParticle extends TextureSheetParticle {
         super(level, x, y, z);
         this.setSprite(spriteSet.get(this.random.nextInt(4), 4));
         this.gravity = 0.00001F;
+        this.hasPhysics = false;
         this.lifetime = (int) (64.0 / (Math.random() * 0.8 + 0.2));
         this.roll = (float) Math.random() * ((float) Math.PI * 2F);
         this.oRoll = this.roll;

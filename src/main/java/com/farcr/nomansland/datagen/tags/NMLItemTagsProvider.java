@@ -44,7 +44,8 @@ public class NMLItemTagsProvider extends ItemTagsProvider {
                     tag(ItemTags.LEAVES).add(definition.item());
                 if (definition.get() instanceof SlabBlock)
                     tag(ItemTags.SLABS).add(definition.item());
-
+                if (definition.get() instanceof StairBlock)
+                    tag(ItemTags.STAIRS).add(definition.item());
             }
         }
 
@@ -54,6 +55,10 @@ public class NMLItemTagsProvider extends ItemTagsProvider {
                     tag(ItemTags.BOATS).add(definition.item());
             }
         }
+
+        tag(Tags.Items.BUDDING_BLOCKS).add(NMLBlocks.BUDDING_QUARTZITE.item());
+        tag(Tags.Items.BUDS).add(NMLBlocks.SMALL_QUARTZITE_BUD.item(), NMLBlocks.MEDIUM_QUARTZITE_BUD.item(), NMLBlocks.LARGE_QUARTZITE_BUD.item());
+        tag(Tags.Items.CLUSTERS).add(NMLBlocks.QUARTZITE_CLUSTER.item());
 
         for (NMLBlocks.Woodset woodset : NMLBlocks.WOODSETS) {
             tag(ItemTags.SIGNS).add(woodset.sign().item());

@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.blockentity;
 
 import com.farcr.nomansland.common.block.pots.*;
 import com.farcr.nomansland.common.entity.living_pot.LivingPot;
+import com.farcr.nomansland.common.item.AncientPotItem;
 import com.farcr.nomansland.common.registry.NMLBlockEntities;
 import com.farcr.nomansland.common.registry.NMLRegistries;
 import com.farcr.nomansland.common.registry.items.NMLDataComponents;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,9 +37,10 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
-public class PotBlockEntity extends BlockEntity implements RandomizableContainer, ContainerSingleItem.BlockContainerSingleItem {
+public class PotBlockEntity extends BlockEntity implements RandomizableContainer, ContainerSingleItem.BlockContainerSingleItem, WorldlyContainer {
 
     private static final String ITEM_KEY = "Item";
+    private static final int[] SLOTS = {0};
 
     public PotVariant variant;
     private final PotContents contents = new PotContents();
@@ -219,6 +222,26 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
 
     public BlockEntity getContainerBlockEntity() {
         return this;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return this.variant != null && !this.isLiving() && !(stack.getItem() instanceof AncientPotItem);
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return SLOTS;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return this.canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return false;
     }
 
     public boolean insert(ItemStack stack) {

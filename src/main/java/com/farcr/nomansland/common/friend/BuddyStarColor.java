@@ -2,6 +2,8 @@ package com.farcr.nomansland.common.friend;
 
 import net.minecraft.util.StringRepresentable;
 
+import java.util.Locale;
+
 public enum BuddyStarColor implements StringRepresentable {
     RED(0xFF, 0xBE, 0xB0),
     BROWN(0xFF, 0xF4, 0xB0),
@@ -27,7 +29,7 @@ public enum BuddyStarColor implements StringRepresentable {
 
     @Override
     public String getSerializedName() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 
     public static BuddyStarColor fromVariantName(String variantName) {

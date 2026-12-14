@@ -1,7 +1,9 @@
 package com.farcr.nomansland.client.renderer.dreams;
 
+import com.farcr.nomansland.client.renderer.LightmapPixels;
 import com.farcr.nomansland.common.dreams.DreamManager;
 import com.farcr.nomansland.common.dreams.DreamType;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -112,6 +114,19 @@ public class ClientDreamRenderer implements AutoCloseable {
             return DreamManager.innerDreaming(dream, player);
         }
         return false;
+    }
+
+    public void darkenLightmap(NativeImage pixels) {
+        if (!this.dreamShouldRender()) return;
+
+        for (int block = 0; block < 16; block++) {
+            for (int sky = 0; sky < 16; sky++) {
+                int color = pixels.getPixelRGBA(block, sky);
+                float luminance = LightmapPixels.luminance(color);
+                float factor = luminance > 0 ? Math.min(1, block / 16f / luminance) : 0;
+                pixels.setPixelRGBA(block, sky, LightmapPixels.scale(color, factor));
+            }
+        }
     }
 
     private float storedTicks = 0f;

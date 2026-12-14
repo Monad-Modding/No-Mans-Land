@@ -1,17 +1,36 @@
 {
   "category": "misc",
   "group": "yellow_dye",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "###",
-    "###",
-    "###"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
+      "item": "nomansland:yellow_flowerbed"
+    },
+    {
       "item": "nomansland:yellow_flowerbed"
     }
-  },
+  ],
   "result": {
     "count": 1,
     "id": "minecraft:yellow_dye"

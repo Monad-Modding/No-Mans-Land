@@ -1,5 +1,6 @@
 package com.farcr.nomansland.common.mixin;
 
+import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.common.block.torches.ExtinguishableBlockPairing;
 import com.farcr.nomansland.common.registry.NMLRegistries;
 import com.farcr.nomansland.common.registry.NMLSounds;
@@ -18,6 +19,7 @@ public abstract class ThrownPotionMixin extends EntityMixin {
 
     @Inject(method = "dowseFire", at = @At("TAIL"))
     private void extinguishTorches(BlockPos pos, CallbackInfo ci) {
+        if (!NMLConfig.TORCH_EXTINGUISHING.get()) return;
         BlockState state = level().getBlockState(pos);
         for (ExtinguishableBlockPairing pair : NMLRegistries.EXTINGUISHABLE_BLOCKS) {
             if (pair.isLitVersion(state)) {

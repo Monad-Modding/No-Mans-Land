@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.block.torches;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.MapCodec;
 
+import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,7 +54,7 @@ public class SconceTorchBlock extends TorchBlock {
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.canTriggerBlocks()) {
+        if (explosion.canTriggerBlocks() && NMLConfig.TORCH_EXTINGUISHING.get()) {
             level.setBlockAndUpdate(pos, state.is(NMLBlocks.SCONCE_SOUL_TORCH.block()) ? NMLBlocks.EXTINGUISHED_SCONCE_SOUL_TORCH.get().withPropertiesOf(state) : NMLBlocks.EXTINGUISHED_SCONCE_TORCH.get().withPropertiesOf(state));
         }
 

@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.event;
 
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.effect.FlammableEffect;
+import com.farcr.nomansland.common.mixin.MobInvoker;
 import com.farcr.nomansland.common.registry.*;
 import com.farcr.nomansland.common.registry.entities.NMLEffects;
 import com.farcr.nomansland.common.registry.items.NMLArmorMaterials;
@@ -22,6 +23,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -76,7 +78,9 @@ public class CombatEvents {
             int punchCount = helmet.getOrDefault(NMLDataComponents.PUNCH_COUNT, 0);
             if (punchCount >= 4) {
                 entity.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                entity.spawnAtLocation(helmet.copy());
+                if (!(entity instanceof Mob mob) || ((MobInvoker) mob).invokeGetEquipmentDropChance(EquipmentSlot.HEAD) > 0.0F) {
+                    entity.spawnAtLocation(helmet.copy());
+                }
             } else {
                 helmet.set(NMLDataComponents.PUNCH_COUNT, punchCount + 1);
                 helmet.set(NMLDataComponents.PUNCH_COOLDOWN, 100);

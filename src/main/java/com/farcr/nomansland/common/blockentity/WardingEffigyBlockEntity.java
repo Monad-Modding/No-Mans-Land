@@ -18,7 +18,7 @@ public class WardingEffigyBlockEntity extends BlockEntity {
     @Override
     public void setLevel(final Level level) {
         if (level instanceof final ServerLevel serverLevel) {
-            WardedSpacesData.get(serverLevel).addEffigy(this.getBlockPos(), getRange(this.getBlockState()));
+            serverLevel.getServer().execute(() -> WardedSpacesData.get(serverLevel).addEffigy(this.getBlockPos(), getRange(this.getBlockState())));
         }
 
         super.setLevel(level);

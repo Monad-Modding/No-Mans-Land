@@ -29,7 +29,7 @@ public class BoatloadIntegration {
             () -> new FurnaceBoatItem(BoatTypes.WILLOW), true);
 
     public static final ItemDefinition<LargeBoatItem> LARGE_WILLOW_BOAT = NMLItems.register("large_willow_boat",
-            () -> new LargeBoatItem(BoatTypes.WALNUT));
+            () -> new LargeBoatItem(BoatTypes.WILLOW));
 
     public static void register() {
     }

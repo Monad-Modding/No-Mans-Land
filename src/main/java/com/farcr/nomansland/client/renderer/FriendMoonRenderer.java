@@ -19,6 +19,7 @@ import com.farcr.nomansland.common.registry.NMLBlockEntities;
 import com.farcr.nomansland.common.registry.NMLRegistries;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -165,6 +166,37 @@ public class FriendMoonRenderer implements AutoCloseable {
             float factor = Mth.map(blockLightLevel, 0, MoonlightCandleBlock.LIGHT_LEVEL, 0, 1);
             factor = (float) Math.pow(factor, Mth.lerp(this.friendMoonDarkneningOpacity, 1, 5));
             color.mul(factor);
+        }
+    }
+
+    public void darkenLightmap(NativeImage pixels) {
+        if (this.friendMoonDarkneningOpacity <= 0) return;
+        int[] finished = new int[256];
+
+        for (int sky = 0; sky < 16; sky++) {
+            for (int block = 0; block < 16; block++) {
+                finished[sky * 16 + block] = pixels.getPixelRGBA(block, sky);
+            }
+        }
+
+        float power = Mth.lerp(this.friendMoonDarkneningOpacity, 1, 5);
+
+        for (int sky = 0; sky < 16; sky++) {
+            float skyLight = LightmapPixels.luminance(finished[sky * 16]);
+
+            for (int block = 0; block < 16; block++) {
+                float blockLight = LightmapPixels.luminance(finished[block]);
+                float brightest = Math.max(skyLight, blockLight);
+                if (brightest <= 0) continue;
+                float blockFactor = 1;
+
+                if (block < MoonlightCandleBlock.LIGHT_LEVEL) {
+                    blockFactor = (float) Math.pow(Mth.map(block, 0, MoonlightCandleBlock.LIGHT_LEVEL, 0, 1), power);
+                }
+
+                float darkened = Math.max(skyLight * (1 - this.friendMoonDarkneningOpacity), blockLight * blockFactor);
+                pixels.setPixelRGBA(block, sky, LightmapPixels.scale(finished[sky * 16 + block], darkened / brightest));
+            }
         }
     }
     public Vec3 modifyCloudColor(Vec3 color) {

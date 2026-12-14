@@ -1,17 +1,36 @@
 {
   "category": "misc",
   "group": "purple_dye",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "###",
-    "###",
-    "###"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
+      "item": "nomansland:lavender_bush"
+    },
+    {
       "item": "nomansland:lavender_bush"
     }
-  },
+  ],
   "result": {
     "count": 1,
     "id": "minecraft:purple_dye"

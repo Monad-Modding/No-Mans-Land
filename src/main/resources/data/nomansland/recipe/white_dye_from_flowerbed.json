@@ -1,17 +1,36 @@
 {
   "category": "misc",
   "group": "white_dye",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "###",
-    "###",
-    "###"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
+      "item": "nomansland:white_flowerbed"
+    },
+    {
       "item": "nomansland:white_flowerbed"
     }
-  },
+  ],
   "result": {
     "count": 1,
     "id": "minecraft:white_dye"

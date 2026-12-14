@@ -1,17 +1,36 @@
 {
   "category": "misc",
   "group": "green_dye",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "###",
-    "###",
-    "###"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
+      "item": "nomansland:clover_patch"
+    },
+    {
       "item": "nomansland:clover_patch"
     }
-  },
+  ],
   "result": {
     "count": 1,
     "id": "minecraft:green_dye"

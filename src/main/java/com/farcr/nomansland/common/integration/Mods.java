@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModList;
 
+import java.util.Locale;
+
 public enum Mods {
     FARMERSDELIGHT,
     BLOCKBOX,
@@ -24,7 +26,7 @@ public enum Mods {
     private final String id;
 
     Mods() {
-        id = name().toLowerCase();
+        id = name().toLowerCase(Locale.ROOT);
     }
 
     public boolean isLoaded() {

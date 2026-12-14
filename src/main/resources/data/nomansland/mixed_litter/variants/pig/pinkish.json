@@ -1,0 +1,8 @@
+{
+  "type": "mixed_litter:ageable_texture",
+  "group": "mixed_litter:remodeled_pigs",
+  "arguments": {
+    "texture": "nomansland:mob_variants/pig/pig_pinkish",
+    "baby_texture": "nomansland:mob_variants/pig/pig_pinkish_baby"
+  }
+}

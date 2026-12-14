@@ -116,6 +116,7 @@
     "client.SoundEngineMixin",
     "client.SoundInstanceMixin",
     "client.WitchModelMixin",
+    "client.integration.PolytoneLightmapMixin",
     "client.integration.StellarViewOverworldEffectsMixin"
   ],
   "injectors": {

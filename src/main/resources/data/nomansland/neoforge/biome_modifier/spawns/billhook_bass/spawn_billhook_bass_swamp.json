@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#c:is_swamp",
+  "spawners": [
+    {
+      "type": "nomansland:billhook_bass",
+      "weight": 7,
+      "minCount": 1,
+      "maxCount": 4
+    }
+  ]
+}

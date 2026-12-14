@@ -1,7 +1,6 @@
 package com.farcr.nomansland.common.entity.billhook_bass;
 
 import com.farcr.nomansland.common.registry.NMLSounds;
-import com.farcr.nomansland.common.registry.entities.NMLEntities;
 import com.farcr.nomansland.common.registry.items.NMLItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -30,22 +29,26 @@ import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 public class BillhookBass extends AbstractFish implements NeutralMob {
-
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(BillhookBass.class, EntityDataSerializers.INT);
-
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
+    private static final double PREY_REACH_SQR = 4.0;
+    private static final double GIVE_UP_DISTANCE_SQR = 25.0;
+    private static final int PUFFERFISH_POISON_TICKS = 12000;
 
     @Nullable
     private UUID persistentAngerTarget;
 
     public BillhookBass(EntityType<? extends AbstractFish> entityType, Level level) {
         super(entityType, level);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.ATTACK_DAMAGE, 4);
     }
 
     public static void registerBillhookBassRelatedGoals(Mob otherMob) {
@@ -63,34 +66,36 @@ public class BillhookBass extends AbstractFish implements NeutralMob {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        addPersistentAngerSaveData(compound);
+        this.addPersistentAngerSaveData(compound);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        readPersistentAngerSaveData(level(), compound);
+        this.readPersistentAngerSaveData(this.level(), compound);
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.removeAllGoals(goal -> goal instanceof PanicGoal);
-        goalSelector.removeAllGoals(goal -> goal instanceof AvoidEntityGoal<?>);
-        goalSelector.addGoal(0, new MeleeAttackGoal(this, 1.3, false));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
-        targetSelector.addGoal(5, new ResetUniversalAngerTargetGoal<>(this, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 10, true, true, target -> target.getType() != NMLEntities.BILLHOOK_BASS.get() && distanceTo(target) < 2));
-        targetSelector.addGoal(3, new HurtByTargetGoal(this));
+        this.goalSelector.removeAllGoals(goal -> goal instanceof PanicGoal || goal instanceof AvoidEntityGoal<?>);
+        this.goalSelector.addGoal(0, new MeleeAttackGoal(this, 1.3, false));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
+        this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 10, true, true, this::isPrey));
+        this.targetSelector.addGoal(5, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
 
+    private boolean isPrey(LivingEntity target) {
+        return !(target instanceof BillhookBass) && this.distanceToSqr(target) < PREY_REACH_SQR;
     }
 
     @Override
     protected void customServerAiStep() {
-        if (!level().isClientSide) {
-            updatePersistentAnger((ServerLevel) level(), false);
-            if (getTarget() != null && distanceTo(getTarget()) > 5)
-                stopBeingAngry();
+        this.updatePersistentAnger((ServerLevel) this.level(), false);
+        LivingEntity target = this.getTarget();
+        if (target != null && this.distanceToSqr(target) > GIVE_UP_DISTANCE_SQR) {
+            this.stopBeingAngry();
         }
         super.customServerAiStep();
     }
@@ -101,12 +106,14 @@ public class BillhookBass extends AbstractFish implements NeutralMob {
             fish.skipDropExperience();
             entity.nml$skipDroppingDeathLoot();
         }
-        if (entity.getType() == EntityType.PUFFERFISH) addEffect(new MobEffectInstance(MobEffects.POISON, 12000));
+        if (entity.getType() == EntityType.PUFFERFISH) {
+            this.addEffect(new MobEffectInstance(MobEffects.POISON, PUFFERFISH_POISON_TICKS));
+        }
         return super.killedEntity(level, entity);
     }
 
     @Override
-    public @NotNull SoundEvent getFlopSound() {
+    public SoundEvent getFlopSound() {
         return NMLSounds.BASS_FLOP.get();
     }
 
@@ -126,34 +133,28 @@ public class BillhookBass extends AbstractFish implements NeutralMob {
     }
 
     @Override
-    public EntityType<?> getType() {
-        return NMLEntities.BILLHOOK_BASS.get();
-    }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 8)
-                .add(Attributes.ATTACK_DAMAGE, 4);
-    }
-
     public int getRemainingPersistentAngerTime() {
-        return entityData.get(DATA_REMAINING_ANGER_TIME);
+        return this.entityData.get(DATA_REMAINING_ANGER_TIME);
     }
 
+    @Override
     public void setRemainingPersistentAngerTime(int time) {
-        entityData.set(DATA_REMAINING_ANGER_TIME, time);
+        this.entityData.set(DATA_REMAINING_ANGER_TIME, time);
     }
 
+    @Override
     @Nullable
     public UUID getPersistentAngerTarget() {
-        return persistentAngerTarget;
+        return this.persistentAngerTarget;
     }
 
+    @Override
     public void setPersistentAngerTarget(@Nullable UUID target) {
-        persistentAngerTarget = target;
+        this.persistentAngerTarget = target;
     }
 
+    @Override
     public void startPersistentAngerTimer() {
-        setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(random));
+        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 }

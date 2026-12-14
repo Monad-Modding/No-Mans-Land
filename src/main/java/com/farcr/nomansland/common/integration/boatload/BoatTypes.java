@@ -17,25 +17,25 @@ public class BoatTypes {
     ));
 
     public static final BoatloadBoatType PINE = BoatloadBoatType.register(BoatloadBoatType.create(NoMansLand.location("pine"),
-            NMLBlocks.MAPLE.planks()::item,
-            NMLItems.MAPLE_BOAT::item,
-            NMLItems.MAPLE_CHEST_BOAT::item,
+            NMLBlocks.PINE.planks()::item,
+            NMLItems.PINE_BOAT::item,
+            NMLItems.PINE_CHEST_BOAT::item,
             BoatloadIntegration.PINE_FURNACE_BOAT::item,
             BoatloadIntegration.LARGE_PINE_BOAT::item
     ));
 
     public static final BoatloadBoatType WALNUT = BoatloadBoatType.register(BoatloadBoatType.create(NoMansLand.location("walnut"),
-            NMLBlocks.MAPLE.planks()::item,
-            NMLItems.MAPLE_BOAT::item,
-            NMLItems.MAPLE_CHEST_BOAT::item,
+            NMLBlocks.WALNUT.planks()::item,
+            NMLItems.WALNUT_BOAT::item,
+            NMLItems.WALNUT_CHEST_BOAT::item,
             BoatloadIntegration.WALNUT_FURNACE_BOAT::item,
             BoatloadIntegration.LARGE_WALNUT_BOAT::item
     ));
 
     public static final BoatloadBoatType WILLOW = BoatloadBoatType.register(BoatloadBoatType.create(NoMansLand.location("willow"),
-            NMLBlocks.MAPLE.planks()::item,
-            NMLItems.MAPLE_BOAT::item,
-            NMLItems.MAPLE_CHEST_BOAT::item,
+            NMLBlocks.WILLOW.planks()::item,
+            NMLItems.WILLOW_BOAT::item,
+            NMLItems.WILLOW_CHEST_BOAT::item,
             BoatloadIntegration.WILLOW_FURNACE_BOAT::item,
             BoatloadIntegration.LARGE_WILLOW_BOAT::item
     ));

@@ -1,0 +1,7 @@
+{
+	"parent": "nomansland:block/coaster_explosive",
+	"textures": {
+		"1": "nomansland:entity/bombs/fat_joint",
+		"particle": "#1"
+	}
+}

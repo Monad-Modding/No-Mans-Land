@@ -283,7 +283,7 @@ public class Frienderman extends EnderMan {
         LootParams params = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, position())
                 .withParameter(LootContextParams.THIS_ENTITY, this)
-                .create(LootContextParamSets.PIGLIN_BARTER);
+                .create(LootContextParamSets.GIFT);
 
         List<ItemStack> lootItems = lootTable.getRandomItems(params);
         return lootItems.isEmpty() ? ItemStack.EMPTY : lootItems.getFirst();

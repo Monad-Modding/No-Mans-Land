@@ -23,7 +23,7 @@
           }
         },
         "exclusion_radius_xz": 1,
-        "probability": 0.1,
+        "probability": 0.5,
         "limit": 4
       }
     ],

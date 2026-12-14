@@ -1,5 +1,6 @@
 package com.farcr.nomansland.common.event;
 
+import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.block.torches.ExtinguishableBlockPairing;
 import com.farcr.nomansland.common.entity.bombs.Explosive;
@@ -27,12 +28,14 @@ public class ExplosionEvents {
         for (BlockPos pos : event.getAffectedBlocks()) {
             BlockState state = level.getBlockState(pos);
 
-            for (ExtinguishableBlockPairing block : NMLRegistries.EXTINGUISHABLE_BLOCKS) {
-                if (state.is(block.litBlock())) {
-                    level.gameEvent(explosion.getDirectSourceEntity(), GameEvent.BLOCK_CHANGE, pos);
-                    level.setBlock(pos, block.extinguishedBlock().withPropertiesOf(state), 11);
-                    level.playSound(null, pos, NMLSounds.TORCH_EXTINGUISH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-                    break;
+            if (NMLConfig.TORCH_EXTINGUISHING.get()) {
+                for (ExtinguishableBlockPairing block : NMLRegistries.EXTINGUISHABLE_BLOCKS) {
+                    if (state.is(block.litBlock())) {
+                        level.gameEvent(explosion.getDirectSourceEntity(), GameEvent.BLOCK_CHANGE, pos);
+                        level.setBlock(pos, block.extinguishedBlock().withPropertiesOf(state), 11);
+                        level.playSound(null, pos, NMLSounds.TORCH_EXTINGUISH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                        break;
+                    }
                 }
             }
 

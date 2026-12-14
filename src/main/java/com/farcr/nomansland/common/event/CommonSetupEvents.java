@@ -19,6 +19,7 @@ import com.farcr.nomansland.common.item.ThrowableBombItem;
 import com.farcr.nomansland.common.mixin.BlockBehaviourAccessModifier;
 import com.farcr.nomansland.common.networking.*;
 import com.farcr.nomansland.common.networking.alchemist_tools.*;
+import com.farcr.nomansland.common.registry.NMLBlockEntities;
 import com.farcr.nomansland.common.registry.NMLFluids;
 import com.farcr.nomansland.common.registry.NMLSounds;
 import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
@@ -41,10 +42,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.fluids.RegisterCauldronFluidContentEvent;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 import static com.farcr.nomansland.common.block.cauldrons.FourLayeredCauldronBlock.LEVEL;
 
@@ -89,6 +93,11 @@ public class CommonSetupEvents {
 
     public static void setSoundType(Block block, SoundType soundType) {
         ((BlockBehaviourAccessModifier) block).nml$setSoundType(soundType);
+    }
+
+    @SubscribeEvent
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NMLBlockEntities.POT.get(), SidedInvWrapper::new);
     }
 
     @SubscribeEvent

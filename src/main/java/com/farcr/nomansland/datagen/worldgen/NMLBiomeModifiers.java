@@ -645,7 +645,7 @@ public class NMLBiomeModifiers {
                                 patch("rose_bush")
                         )
                 )
-                .removeFeatures(FLOWER_DEFAULT, PATCH_DEAD_BUSH, FOREST_ROCK)
+                .removeFeatures(FLOWER_DEFAULT, PATCH_DEAD_BUSH)
                 .changeSpawns(
                         new SpawnerData(EntityType.SHEEP, 6, 1, 4),
                         new SpawnerData(EntityType.PIG, 14, 4, 6),
@@ -672,7 +672,7 @@ public class NMLBiomeModifiers {
                         flowerBed("taiga"),
                         patch("rose_bush")
                 ))
-                .removeFeatures(FLOWER_DEFAULT, FOREST_ROCK)
+                .removeFeatures(FLOWER_DEFAULT)
                 .changeSpawns(
                         new SpawnerData(EntityType.SHEEP, 6, 1, 4),
                         new SpawnerData(EntityType.PIG, 14, 4, 6),
