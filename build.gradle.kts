@@ -138,7 +138,7 @@ dependencies {
     implementation("com.tterrag.registrate:Registrate:MC1.21-1.3.0+67")
     implementation("maven.modrinth:moonlight:1.21-2.29.18-neoforge")
 //    implementation "maven.modrinth:spawn-mod:4.0.4"
-    implementation("maven.modrinth:gallery:2.0.0")
+    implementation("maven.modrinth:gallery:2.0.2")
 
     compileOnly("maven.modrinth:every-compat:1.21-2.11.28-neoforge")
 

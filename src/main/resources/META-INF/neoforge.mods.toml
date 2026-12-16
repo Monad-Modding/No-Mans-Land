@@ -87,3 +87,10 @@ config="${mod_id}.mixins.json"
     versionRange="[6.1.2,)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies."${mod_id}"]]
+    modId="gallery"
+    type="optional"
+    versionRange="[2.0.2,)"
+    ordering="AFTER"
+    side="BOTH"
