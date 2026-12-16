@@ -51,7 +51,7 @@ public class NMLItemTagsProvider extends ItemTagsProvider {
 
         for (ItemDefinition<?> definition : NMLItems.ITEM_DEFINITIONS) {
             if (definition.hasItem()) {
-                if (definition.get() instanceof BoatItem)
+                if (definition.get().getClass() == BoatItem.class)
                     tag(ItemTags.BOATS).add(definition.item());
             }
         }

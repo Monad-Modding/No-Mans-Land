@@ -76,7 +76,7 @@ public class CommonSetupEvents {
                 if (item instanceof ThrowableBombItem) DispenserBlock.registerBehavior(item, new BombDispenseBehavior(item));
                 else if (item instanceof ProjectileItem) DispenserBlock.registerProjectileBehavior(item);
 
-                if (item instanceof BoatItem boat) DispenserBlock.registerBehavior(item, new BoatDispenseItemBehavior(boat.type, boat.hasChest));
+                if (item instanceof BoatItem boat && boat.getClass() == BoatItem.class) DispenserBlock.registerBehavior(item, new BoatDispenseItemBehavior(boat.type, boat.hasChest));
             }
         });
     }
