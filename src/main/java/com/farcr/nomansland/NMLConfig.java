@@ -99,6 +99,9 @@ public class NMLConfig {
     public static final String INVERTED_BELL_CLIENT = "inverted_bell_client";
     public static ModConfigSpec.BooleanValue INVERTED_BELL_BLUR;
 
+    public static final String CATEGORY_MUSIC = "music";
+    public static ModConfigSpec.DoubleValue ANACHRONISTIC_CHANCE;
+
     public static final String CATEGORY_UPPER_ATMOSPHERE = "upper_atmosphere";
     public static ModConfigSpec.IntValue UPPER_ATMOSPHERE_START_HEIGHT;
     public static ModConfigSpec.IntValue UPPER_ATMOSPHERE_END_HEIGHT;
@@ -356,6 +359,12 @@ public class NMLConfig {
         INVERTED_BELL_BLUR = CLIENT_BUILDER
                 .comment("Whether to apply a blur effect while teleporting via Inverted Bell")
                 .define("invertedBellBlur", true);
+        CLIENT_BUILDER.pop();
+
+        CLIENT_BUILDER.push(CATEGORY_MUSIC);
+        ANACHRONISTIC_CHANCE = CLIENT_BUILDER
+                .comment("The chance Anachronistic plays instead of other music while high up under open sky. Set to 0 to disable.")
+                .defineInRange("anachronisticChance", 0.1, 0, 1);
         CLIENT_BUILDER.pop();
 
         CLIENT_BUILDER.push(CATEGORY_UPPER_ATMOSPHERE);

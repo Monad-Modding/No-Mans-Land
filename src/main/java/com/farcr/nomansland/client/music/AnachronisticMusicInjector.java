@@ -1,5 +1,6 @@
 package com.farcr.nomansland.client.music;
 
+import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.client.music.condition.MusicCondition;
 import com.farcr.nomansland.common.registry.NMLSounds;
 import net.minecraft.client.Minecraft;
@@ -10,9 +11,6 @@ import net.minecraft.sounds.Music;
 import net.minecraft.util.RandomSource;
 
 public class AnachronisticMusicInjector {
-    public static final int ANACHRONISTIC_WEIGHT = 1;
-    public static final int OTHER_MUSIC_WEIGHT = 9;
-
     public static final double MINIMUM_Y = 100.0;
 
     private static final Music ANACHRONISTIC_SONG = new Music(NMLSounds.ANACHRONISTIC_MUSIC, 12000, 24000, false);
@@ -27,8 +25,7 @@ public class AnachronisticMusicInjector {
         if (incomingLocation.equals(NMLSounds.ANACHRONISTIC_MUSIC.getId())) return incoming;
         if (isContextual(incomingLocation)) return incoming;
 
-        if (RANDOM.nextInt(ANACHRONISTIC_WEIGHT + OTHER_MUSIC_WEIGHT) < ANACHRONISTIC_WEIGHT)
-            return ANACHRONISTIC_SONG;
+        if (RANDOM.nextDouble() < NMLConfig.ANACHRONISTIC_CHANCE.get()) return ANACHRONISTIC_SONG;
 
         return incoming;
     }
