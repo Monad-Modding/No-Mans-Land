@@ -7,6 +7,14 @@
     "nomansland:walnut_boat",
     "nomansland:walnut_chest_boat",
     "nomansland:willow_boat",
-    "nomansland:willow_chest_boat"
+    "nomansland:willow_chest_boat",
+    "nomansland:maple_furnace_boat",
+    "nomansland:large_maple_boat",
+    "nomansland:pine_furnace_boat",
+    "nomansland:large_pine_boat",
+    "nomansland:walnut_furnace_boat",
+    "nomansland:large_walnut_boat",
+    "nomansland:willow_furnace_boat",
+    "nomansland:large_willow_boat"
   ]
 }
