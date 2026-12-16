@@ -131,8 +131,8 @@ dependencies {
 
 //MAKE SURE THESE ARE ALL "IMPLEMENTATION" WHEN RUNNING DATA! OTHERWISE DATA WILL BREAK!
     implementation("maven.modrinth:farmers-delight:1.21.1-1.3.0")
-    implementation("maven.modrinth:blueprint:8.0.8")
-    implementation("maven.modrinth:boatload:6.0.2")
+    implementation("maven.modrinth:blueprint:8.2.3")
+    implementation("maven.modrinth:boatload:6.1.2")
     implementation("maven.modrinth:the-block-box:0.1.1")
     implementation("maven.modrinth:nirvana-mod:DeFmDBVC")
     implementation("com.tterrag.registrate:Registrate:MC1.21-1.3.0+67")
