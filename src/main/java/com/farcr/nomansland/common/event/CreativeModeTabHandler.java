@@ -1,5 +1,6 @@
 package com.farcr.nomansland.common.event;
 
+import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.common.definitions.ItemLikeDefinition;
 import com.farcr.nomansland.common.integration.FDIntegration;
 import com.farcr.nomansland.common.integration.Mods;
@@ -125,7 +126,7 @@ public class CreativeModeTabHandler {
        //if (tab == FDIntegration.TAB.get()); {
        //}
 
-        if (Mods.CREATE.isLoaded())
+        if (Mods.CREATE.isLoaded() && NMLConfig.RECIPE_TWEAKS.get("honeyed_apple").get())
             event.remove(Mods.CREATE.getItem("honeyed_apple").getDefaultInstance(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
     }
 

@@ -326,11 +326,15 @@ public class NMLConfig {
         for (String recipe : VANILLA_RECIPE_TWEAKS) {
             RECIPE_TWEAKS.put(recipe, COMMON_BUILDER.define(recipe, true));
         }
+
+        RECIPE_TWEAKS.put("honeyed_apple", COMMON_BUILDER
+                .comment("If Create's honeyed apple is replaced with the one from No Man's Land.")
+                .define("honeyed_apple", true));
         COMMON_BUILDER.pop();
 
         COMMON_CONFIG = COMMON_BUILDER.build();
 
-        VANILLA_RECIPE_TWEAKS.forEach(recipe -> BooleanConfigCondition.OPTIONS.put(recipe, () -> RECIPE_TWEAKS.get(recipe).get()));
+        RECIPE_TWEAKS.forEach((recipe, value) -> BooleanConfigCondition.OPTIONS.put(recipe, value::get));
 
         final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
 

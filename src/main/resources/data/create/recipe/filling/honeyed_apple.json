@@ -3,6 +3,11 @@
     {
       "type": "neoforge:mod_loaded",
       "modid": "create"
+    },
+    {
+      "type": "nomansland:boolean_config",
+      "option": "honeyed_apple",
+      "enabled_when": false
     }
   ],
   "type": "create:filling",
@@ -11,16 +16,14 @@
       "item": "minecraft:apple"
     },
     {
-      "type": "fluid_tag",
+      "type": "neoforge:tag",
       "amount": 250,
-      "fluid_tag": "c:honey"
+      "tag": "c:honey"
     }
   ],
   "results": [
     {
-      "item": {
-        "id": "nomansland:honeyed_apple"
-      }
+      "id": "create:honeyed_apple"
     }
   ]
 }
