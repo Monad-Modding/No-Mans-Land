@@ -139,6 +139,10 @@ public class NMLLanguageProvider extends LanguageProvider {
         add("item.nomansland.willow_furnace_boat", "Willow Boat with Furnace");
         add("item.nomansland.music_disc_guidance", "Music Disc");
         add("jukebox_song.nomansland.guidance", "Samuel Organ - Guidance");
+        add("nomansland.records.guidance", "Samuel Organ - Guidance");
+        add("nomansland.music.anachronistic", "Lev Vey - Anachronistic");
+        add("nomansland.music.drifter", "Lev Vey - Drifter");
+        add("nomansland.music.nomad", "Lev Vey - Nomad");
         add("entity.nomansland.buried", "Buried");
         add("entity.nomansland.cave_carp", "Cave Carp");
         add("entity.nomansland.billhook_bass", "Billhook Bass");
