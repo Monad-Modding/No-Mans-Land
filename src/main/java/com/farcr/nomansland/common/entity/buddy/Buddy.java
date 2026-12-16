@@ -9,7 +9,6 @@ import dev.tazer.mixed_litter.MLRegistries;
 import dev.tazer.mixed_litter.VariantUtil;
 import dev.tazer.mixed_litter.variants.Variant;
 import dev.tazer.mixed_litter.variants.VariantGroup;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -312,25 +311,6 @@ public class Buddy extends PathfinderMob implements Npc {
             }
         }
         return super.mobInteract(player, hand);
-    }
-
-    public static void setupAnimationHappy(
-        Entity entity, ModelPart head, ModelPart hat,
-        ModelPart leftArm, ModelPart rightArm,
-        ModelPart leftLeg, ModelPart rightLeg,
-        float time
-    ) {
-        head.yRot = (float) Math.sin(time * 0.83D);
-        head.xRot = (float) Math.sin(time) * 0.8F;
-        hat.yRot = head.yRot;
-        hat.xRot = head.xRot;
-
-        rightArm.xRot = (float) Math.sin(time * 0.6662D + Math.PI) * 2.0F;
-        rightArm.zRot = (float) (Math.sin(time * 0.2312D) + 1.0D);
-        leftArm.xRot = (float) Math.sin(time * 0.6662D) * 2.0F;
-        leftArm.zRot = (float) (Math.sin(time * 0.2812D) - 1.0D);
-        rightLeg.xRot = (float) Math.sin(time * 0.6662D) * 1.4F;
-        leftLeg.xRot = (float) Math.sin(time * 0.6662D + Math.PI) * 1.4F;
     }
 
     public static float getHappinessYDisplacement(float time) {

@@ -119,12 +119,19 @@ public abstract class HumanoidModelMixin<T extends LivingEntity> extends Ageable
         }
 
         if (entity.hasEffect(NMLEffects.HAPPINESS)) {
-            Buddy.setupAnimationHappy(
-                entity, head, hat,
-                leftArm, rightArm,
-                leftLeg, rightLeg,
-                (ageInTicks / Buddy.DIVIDE_TIME_CONSTANT)
-            );
+            float time = ageInTicks / Buddy.DIVIDE_TIME_CONSTANT;
+
+            head.yRot = (float) Math.sin(time * 0.83);
+            head.xRot = (float) Math.sin(time) * 0.8f;
+            hat.yRot = head.yRot;
+            hat.xRot = head.xRot;
+
+            rightArm.xRot = (float) Math.sin(time * 0.6662 + Math.PI) * 2;
+            rightArm.zRot = (float) (Math.sin(time * 0.2312) + 1);
+            leftArm.xRot = (float) Math.sin(time * 0.6662) * 2;
+            leftArm.zRot = (float) (Math.sin(time * 0.2812) - 1);
+            rightLeg.xRot = (float) Math.sin(time * 0.6662) * 1.4f;
+            leftLeg.xRot = (float) Math.sin(time * 0.6662 + Math.PI) * 1.4f;
         }
 
         // it really irks me how hardcoded arms are in minecraft
