@@ -10,11 +10,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +24,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @OnlyIn(Dist.CLIENT)
@@ -42,7 +40,6 @@ public abstract class LevelRendererMixin {
     }
 
     @Unique private static boolean FRIEND_RENDER_CONTEXT = false;
-    @Unique private static boolean DREAM_RENDER_CONTEXT = false;
 
     @Unique private LevelRenderer nml$Self = (LevelRenderer) (Object) this;
 
@@ -51,30 +48,9 @@ public abstract class LevelRendererMixin {
         FriendMoonRenderer.enableStencilTarget();
     }
 
-    /*
-    * TODO replace this !!!
-    */
-    @Inject(
-        method = "renderLevel",
-        at = @At("HEAD"),
-        cancellable = true
-    )
-    private void nml$overrideRenderLevel(
-        DeltaTracker deltaTracker, boolean renderBlockOutline,
-        Camera camera, GameRenderer gameRenderer, LightTexture lightTexture,
-        Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci
-    ) {
-        ClientDreamRenderer manager = ClientDreamRenderer.getInstance();
-        if (!DREAM_RENDER_CONTEXT && manager.dreamShouldRender()) {
-            DREAM_RENDER_CONTEXT = true;
-            nml$Self.renderLevel(
-                deltaTracker, false,
-                camera, gameRenderer, lightTexture,
-                frustumMatrix, projectionMatrix
-            );
-            DREAM_RENDER_CONTEXT = false;
-            ci.cancel();
-        }
+    @ModifyVariable(method = "renderLevel", at = @At("HEAD"), argsOnly = true)
+    private boolean nml$hideDreamBlockOutline(boolean renderBlockOutline) {
+        return renderBlockOutline && !ClientDreamRenderer.getInstance().dreamShouldRender();
     }
 
     @Inject(
