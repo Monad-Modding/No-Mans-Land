@@ -175,6 +175,12 @@
       "chance": 0.2
     },
     "nomansland:field_mushroom_colony": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
       "chance": 1.0
     },
     "nomansland:pear": {
@@ -196,15 +202,39 @@
       "chance": 0.7
     },
     "nomansland:pear_cobbler": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
       "chance": 1.0
     },
     "nomansland:pear_cobbler_slice": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
       "chance": 0.85
     },
     "nomansland:fruit_cake": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
       "chance": 1.0
     },
     "nomansland:fruit_cake_slice": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
       "chance": 0.85
     },
     "nomansland:sweet_tart": {
