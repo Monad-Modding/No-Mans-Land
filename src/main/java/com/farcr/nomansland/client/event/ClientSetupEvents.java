@@ -10,6 +10,7 @@ import com.farcr.nomansland.client.extensions.AncestralOathSwordClientExtensions
 import com.farcr.nomansland.client.extensions.NMLClientExtensions;
 import com.farcr.nomansland.client.handler.CarvingClientHandler;
 import com.farcr.nomansland.client.handler.InvertedBellClientHandler;
+import com.farcr.nomansland.client.model.FrostedGrassModel;
 import com.farcr.nomansland.client.music.ContextualMusicHandler;
 import com.farcr.nomansland.client.particle.*;
 import com.farcr.nomansland.client.renderer.SunDogRenderer;
@@ -21,10 +22,12 @@ import com.farcr.nomansland.client.renderer.entity.*;
 import com.farcr.nomansland.client.renderer.rendertype.AncestralGlintRenderLayer;
 import com.farcr.nomansland.client.renderer.rendertype.AncestralGlintRenderType;
 import com.farcr.nomansland.client.renderer.rendertype.MoonlightGlowRenderType;
+import com.farcr.nomansland.common.block.FrostedGrassBlock;
 import com.farcr.nomansland.common.integration.Mods;
 import com.farcr.nomansland.common.integration.nirvana.NirvanaIntegration;
 import com.farcr.nomansland.common.registry.NMLBlockEntities;
 import com.farcr.nomansland.common.registry.NMLParticleTypes;
+import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
 import com.farcr.nomansland.common.registry.entities.NMLEntities;
 import com.farcr.nomansland.common.registry.items.NMLItems;
 import com.google.gson.JsonSyntaxException;
@@ -32,6 +35,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -39,6 +43,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -78,6 +83,13 @@ public class ClientSetupEvents {
                         return 0.0f;
                     });
         });
+    }
+
+    @SubscribeEvent
+    public static void modifyModels(final ModelEvent.ModifyBakingResult event) {
+        ModelResourceLocation snow = BlockModelShaper.stateToModelLocation(Blocks.SNOW.defaultBlockState());
+        ModelResourceLocation grass = BlockModelShaper.stateToModelLocation(NMLBlocks.FROSTED_GRASS.get().defaultBlockState().setValue(FrostedGrassBlock.SNOWLOGGED, true));
+        event.getModels().computeIfPresent(grass, (location, model) -> new FrostedGrassModel(model, event.getModels().get(snow)));
     }
 
     @SubscribeEvent

@@ -39,8 +39,22 @@ public class FrostedGrassBlock extends BushBlock implements BonemealableBlock {
     protected static final VoxelShape SNOWLOGGED_SHAPE = Shapes.or(SHAPE, Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0));
 
     public FrostedGrassBlock(Properties properties) {
-        super(properties);
+        super(offsetGrassOnly(properties));
         registerDefaultState(this.stateDefinition.any().setValue(SNOWLOGGED, Boolean.FALSE));
+    }
+
+    private static Properties offsetGrassOnly(Properties properties) {
+        OffsetFunction offset = properties.offsetFunction;
+
+        if (offset != null) {
+            properties.offsetFunction = (state, level, pos) -> state.getValue(SNOWLOGGED) ? Vec3.ZERO : offset.evaluate(state, level, pos);
+        }
+
+        return properties;
+    }
+
+    public static Vec3 getGrassOffset(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.setValue(SNOWLOGGED, false).getOffset(level, pos);
     }
 
     @Override
@@ -74,7 +88,7 @@ public class FrostedGrassBlock extends BushBlock implements BonemealableBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        Vec3 offset = state.getOffset(level, pos);
+        Vec3 offset = getGrassOffset(state, level, pos);
         return (state.getValue(SNOWLOGGED) ? SNOWLOGGED_SHAPE : SHAPE).move(offset.x, offset.y, offset.z);
     }
 
