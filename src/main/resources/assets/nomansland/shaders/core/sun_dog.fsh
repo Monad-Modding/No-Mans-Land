@@ -13,7 +13,10 @@ in vec4 vertexColor;
 out vec4 fragColor;
 
 float linearizeDepth(float depthSample) {
-    return -ProjMat[3].z /  (depthSample * -2.0 + 1.0 - ProjMat[2].z);
+    vec4 forward = vec4(ProjMat[0].w, ProjMat[1].w, ProjMat[2].w, ProjMat[3].w);
+    vec4 deep = vec4(ProjMat[0].z, ProjMat[1].z, ProjMat[2].z, ProjMat[3].z);
+    float slope = dot(deep.xyz, forward.xyz) / dot(forward.xyz, forward.xyz);
+    return (deep.w - slope * forward.w) / (depthSample * 2.0 - 1.0 - slope);
 }
 
 void main() {

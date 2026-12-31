@@ -4,7 +4,10 @@ import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.definitions.ItemDefinition;
 import com.farcr.nomansland.common.definitions.PotionDefinition;
 import com.farcr.nomansland.common.registry.entities.NMLEffects;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.Potion;
@@ -13,6 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class NMLPotions {
@@ -30,4 +34,23 @@ public class NMLPotions {
 
     public static final PotionDefinition STASIS = register("stasis",
         () -> new MobEffectInstance(NMLEffects.STASIS, 100, 0));
+
+    public static boolean isUpgraded(Holder<Potion> potion) {
+        String path = potion.unwrapKey().orElseThrow().location().getPath();
+        return path.startsWith("strong_") || path.startsWith("long_");
+    }
+
+    public static Optional<Holder<Potion>> getBase(Holder<Potion> potion) {
+        if (!isUpgraded(potion)) return Optional.empty();
+
+        ResourceLocation location = potion.unwrapKey().orElseThrow().location();
+        ResourceLocation base = location.withPath(path -> path.substring(path.indexOf('_') + 1));
+        Optional<Holder.Reference<Potion>> holder = BuiltInRegistries.POTION.getHolder(base);
+
+        if (holder.isEmpty()) {
+            holder = BuiltInRegistries.POTION.getHolder(ResourceLocation.withDefaultNamespace(base.getPath()));
+        }
+
+        return holder.map(reference -> reference);
+    }
 }

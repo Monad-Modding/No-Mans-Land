@@ -8,7 +8,7 @@
   "type": "farmersdelight:cutting",
   "ingredients": [
     {
-      "item": "nomansland:maple_hanging_sign"
+      "item": "nomansland:maple_trapdoor"
     }
   ],
   "result": [

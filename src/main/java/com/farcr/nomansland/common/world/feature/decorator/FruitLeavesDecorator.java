@@ -21,7 +21,7 @@ public class FruitLeavesDecorator extends TreeDecorator {
                             Codec.intRange(0, 16).fieldOf("exclusion_radius_xz").forGetter(f -> f.exclusionRadiusXZ),
                             Codec.intRange(0, 16).fieldOf("limit").forGetter(f -> f.limit),
                             BlockStateProvider.CODEC.fieldOf("leaves_provider").forGetter(f -> f.leavesProvider),
-                            BlockStateProvider.CODEC.fieldOf("fruit_provider").forGetter(f -> f.leavesProvider)
+                            BlockStateProvider.CODEC.fieldOf("fruit_provider").forGetter(f -> f.fruitProvider)
                             )
                     .apply(instance, FruitLeavesDecorator::new)
     );

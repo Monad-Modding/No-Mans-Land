@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nomansland:block/cupric_fire/sconce_cupric_wall_torch"
+    },
+    "facing=east": {
+      "model": "nomansland:block/cupric_fire/sconce_cupric_wall_torch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nomansland:block/cupric_fire/sconce_cupric_wall_torch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nomansland:block/cupric_fire/sconce_cupric_wall_torch",
+      "y": 270
+    }
+  }
+}

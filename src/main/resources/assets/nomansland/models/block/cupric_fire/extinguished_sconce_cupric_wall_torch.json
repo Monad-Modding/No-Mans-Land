@@ -1,0 +1,7 @@
+{
+  "parent": "nomansland:block/sconce_wall_torch_template",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "nomansland:block/cupric_fire/sconce_cupric_torch_extinguished"
+  }
+}

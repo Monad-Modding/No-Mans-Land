@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.registry.items;
 
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.block.pots.SeededPotionTable;
+import com.farcr.nomansland.common.item.MaskPunches;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
@@ -49,7 +50,11 @@ public class NMLDataComponents {
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
     );
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> OATH_SWORD_USE_TIME = DATA_COMPONENTS.registerComponentType(
-        "oath_sword_use_time", builder -> builder.networkSynchronized(ByteBufCodecs.INT)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> OATH_SWORD_GLINT_START = DATA_COMPONENTS.registerComponentType(
+            "oath_sword_glint_start", builder -> builder.networkSynchronized(ByteBufCodecs.VAR_LONG)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MaskPunches>> MASK_PUNCHES = DATA_COMPONENTS.registerComponentType(
+            "mask_punches", builder -> builder.persistent(MaskPunches.CODEC)
     );
 }

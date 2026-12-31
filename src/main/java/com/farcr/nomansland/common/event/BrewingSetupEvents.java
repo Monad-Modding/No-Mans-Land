@@ -45,36 +45,12 @@ public class BrewingSetupEvents {
         return contents.getAllEffects().iterator().hasNext();
     }
 
-    private static boolean isUpgradedPotion(PotionContents contents) {
-        return contents.potion().map(holder -> {
-            String path = Objects.requireNonNull(holder.getKey()).location().getPath();
-            return path.startsWith("strong_") || path.startsWith("long_");
-        }).orElse(false);
-    }
-
-    private static Optional<Holder<Potion>> getBasePotionFromUpgraded(PotionContents contents) {
-        return contents.potion().flatMap(holder -> {
-            String path = Objects.requireNonNull(holder.getKey()).location().getPath();
-            String basePath = null;
-            if (path.startsWith("strong_")) {
-                basePath = path.substring("strong_".length());
-            } else if (path.startsWith("long_")) {
-                basePath = path.substring("long_".length());
-            }
-            if (basePath != null) {
-                ResourceLocation baseLocation = ResourceLocation.withDefaultNamespace(basePath);
-                return BuiltInRegistries.POTION.getHolder(baseLocation);
-            }
-            return Optional.empty();
-        });
-    }
-
     private static class AwkwardResidueDowngradeRecipe implements IBrewingRecipe {
         @Override
         public boolean isInput(@NotNull ItemStack stack) {
             if (!stack.is(Items.POTION) && !stack.is(Items.SPLASH_POTION) && !stack.is(Items.LINGERING_POTION)) return false;
             PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            return isUpgradedPotion(contents);
+            return contents.potion().map(NMLPotions::isUpgraded).orElse(false);
         }
 
         @Override
@@ -86,7 +62,7 @@ public class BrewingSetupEvents {
         public @NotNull ItemStack getOutput(@NotNull ItemStack input, @NotNull ItemStack ingredient) {
             if (!isInput(input) || !isIngredient(ingredient)) return ItemStack.EMPTY;
             PotionContents potionContents = input.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            Optional<Holder<Potion>> basePotion = getBasePotionFromUpgraded(potionContents);
+            Optional<Holder<Potion>> basePotion = potionContents.potion().flatMap(NMLPotions::getBase);
             if (basePotion.isEmpty()) return ItemStack.EMPTY;
 
             PotionContents newContents = new PotionContents(basePotion, potionContents.customColor(), potionContents.customEffects());

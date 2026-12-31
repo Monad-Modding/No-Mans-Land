@@ -8,6 +8,7 @@ import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -51,6 +52,17 @@ public class PathMakingEvents {
         return item.canPerformAction(stack, ItemAbilities.HOE_TILL) || item.canPerformAction(stack, ItemAbilities.SHOVEL_FLATTEN);
     }
 
+    private static void clearTop(Level level, BlockPos pos, Player player) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || state.liquid() || !state.canBeReplaced()) return;
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.gameMode.destroyBlock(pos);
+        } else {
+            level.destroyBlock(pos, false);
+        }
+    }
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!NMLConfig.PATH_TWEAKS.get() || !canContinue(event)) return;
@@ -81,15 +93,19 @@ public class PathMakingEvents {
         );
 
         //Paths
-        if ((pathableBlocks.contains(state.getBlock()) || (state.is(Blocks.GRASS_BLOCK) && state.getValue(SNOWY))) && event.getFace() != Direction.DOWN && stack.getItem().canPerformAction(stack, ItemAbilities.SHOVEL_FLATTEN) && !player.isSpectator() && (level.isEmptyBlock(pos.above()) || level.getBlockState(pos.above()).canBeReplaced())) {
+        if ((pathableBlocks.contains(state.getBlock()) || (state.is(Blocks.GRASS_BLOCK) && state.getValue(SNOWY))) && event.getFace() != Direction.DOWN && stack.getItem().canPerformAction(stack, ItemAbilities.SHOVEL_FLATTEN) && !player.isSpectator() && level.getBlockState(pos.above()).canBeReplaced()) {
+            boolean snowy = (state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.GRASS_BLOCK)) && level.getBlockState(pos.above()).is(Blocks.SNOW);
+
             if (state.is(BlockTags.SAND))
                 level.playSound(player, pos, SoundEvents.SAND_FALL, SoundSource.BLOCKS, 1, 1);
             else if (state.is(Blocks.GRAVEL))
                 level.playSound(player, pos, SoundEvents.GRAVEL_FALL, SoundSource.BLOCKS, 1, 1);
-            else if (((state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.GRASS_BLOCK)) && level.getBlockState(pos.above()).is(Blocks.SNOW)) || state.is(Blocks.SNOW))
+            else if (snowy)
                 level.playSound(player, pos, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1, 1);
             else
                 level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1, 1);
+
+            clearTop(level, pos.above(), player);
 
             if (!level.isClientSide) {
                 stack.hurtAndBreak(1, player, stack.getEquipmentSlot());
@@ -108,8 +124,7 @@ public class PathMakingEvents {
                         Map.entry(NMLBlocks.SILT.get(), NMLBlocks.SILT_PATH)
                 ).get(state.getBlock()).value().defaultBlockState();
 
-                BlockState flattened = (state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.GRASS_BLOCK)) && level.getBlockState(pos.above()).is(Blocks.SNOW)
-                        ? NMLBlocks.SNOWY_GRASS_PATH.get().defaultBlockState() : pathState;
+                BlockState flattened = snowy ? NMLBlocks.SNOWY_GRASS_PATH.get().defaultBlockState() : pathState;
                 level.setBlockAndUpdate(pos, flattened);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, flattened));
             }
@@ -119,8 +134,9 @@ public class PathMakingEvents {
         }
 
         //Dirt Path into Farmland
-        if (stack.getItem().canPerformAction(stack, ItemAbilities.HOE_TILL) && (state.is(NMLBlocks.DIRT_PATH.get()) || state.is(Blocks.PODZOL)) && !player.isSpectator() && level.isEmptyBlock(pos.above())) {
+        if (stack.getItem().canPerformAction(stack, ItemAbilities.HOE_TILL) && (state.is(NMLBlocks.DIRT_PATH.get()) || state.is(Blocks.PODZOL)) && !player.isSpectator() && level.getBlockState(pos.above()).canBeReplaced()) {
             level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            clearTop(level, pos.above(), player);
 
             if (!level.isClientSide()) {
                 stack.hurtAndBreak(1, player, stack.getEquipmentSlot());
@@ -135,12 +151,12 @@ public class PathMakingEvents {
         // Farmland
         if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT)) && stack.getItem().canPerformAction(stack, ItemAbilities.HOE_TILL)) {
             level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1, 1);
+            clearTop(level, pos.above(), player);
 
             if (!level.isClientSide()) {
                 stack.hurtAndBreak(1, player, stack.getEquipmentSlot());
 
                 level.setBlockAndUpdate(pos, Blocks.FARMLAND.defaultBlockState());
-                if (level.getBlockState(pos.above()).canBeReplaced()) level.destroyBlock(pos.above(), false);
             }
 
             event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));

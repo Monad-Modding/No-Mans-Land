@@ -13,11 +13,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -84,6 +86,7 @@ public class Buddy extends PathfinderMob implements Npc {
     private static final int KIDNAPPED_DISTANCE = 64;
 
     private BlockPos anchorPosition;
+    private ResourceKey<Level> anchorDimension = Level.OVERWORLD;
     public boolean isNaturallySpawned() {
         return (anchorPosition != null);
     }
@@ -92,8 +95,9 @@ public class Buddy extends PathfinderMob implements Npc {
         "CustomName", "neoforge:attachments"
     );
 
-    public void prepareAnchor(BlockPos anchorPosition) {
+    public void prepareAnchor(BlockPos anchorPosition, ResourceKey<Level> anchorDimension) {
         this.anchorPosition = anchorPosition;
+        this.anchorDimension = anchorDimension;
         this.restrictTo(anchorPosition, HOME_RADIUS);
     }
 
@@ -182,14 +186,17 @@ public class Buddy extends PathfinderMob implements Npc {
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
-        if (anchorPosition != null)
+        if (anchorPosition != null) {
             tag.put("BuddyAnchorPosition", NbtUtils.writeBlockPos(anchorPosition));
+            tag.putString("BuddyAnchorDimension", this.anchorDimension.location().toString());
+        }
         super.addAdditionalSaveData(tag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        NbtUtils.readBlockPos(tag, "BuddyAnchorPosition").ifPresent(this::prepareAnchor);
+        ResourceKey<Level> dimension = Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, tag.get("BuddyAnchorDimension")).result().orElse(Level.OVERWORLD);
+        NbtUtils.readBlockPos(tag, "BuddyAnchorPosition").ifPresent(pos -> this.prepareAnchor(pos, dimension));
         super.readAdditionalSaveData(tag);
     }
 
@@ -342,8 +349,9 @@ public class Buddy extends PathfinderMob implements Npc {
 
     @Override public void remove(Entity.RemovalReason reason) {
         if (isNaturallySpawned() && this.level() instanceof ServerLevel serverLevel) {
-            if (reason.shouldDestroy() && !isAscending())
-                BuddyChunkAnchor.getOrDefault(serverLevel).queryRespawn(anchorPosition, this);
+            ServerLevel anchorLevel = serverLevel.getServer().getLevel(this.anchorDimension);
+            if (reason.shouldDestroy() && !isAscending() && anchorLevel != null)
+                BuddyChunkAnchor.getOrDefault(anchorLevel).queryRespawn(anchorPosition, this);
         }
         super.remove(reason);
     }

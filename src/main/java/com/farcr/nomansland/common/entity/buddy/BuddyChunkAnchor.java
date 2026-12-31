@@ -38,6 +38,10 @@ public class BuddyChunkAnchor extends SavedData {
         PENDING_ANCHORS.computeIfAbsent(dimension, k -> new ConcurrentLinkedQueue<>()).offer(pos);
     }
 
+    public static void clearQueuedAnchors() {
+        PENDING_ANCHORS.clear();
+    }
+
     public static BuddyChunkAnchor getOrDefault(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(
             () -> new BuddyChunkAnchor(level),
@@ -187,10 +191,10 @@ public class BuddyChunkAnchor extends SavedData {
         BlockPos heightmapSpawnPosition = buddy == null ? null : this.findSpawnPosition(spawnBlock, (EntityType<? extends Buddy>) buddy.getType());
 
         if (buddy != null && heightmapSpawnPosition != null) {
-            buddy.setPos(heightmapSpawnPosition.above().getBottomCenter());
+            buddy.setPos(heightmapSpawnPosition.getBottomCenter());
 
             // Prepare Buddy & Anchor
-            buddy.prepareAnchor(spawnBlock);
+            buddy.prepareAnchor(spawnBlock, this.level.dimension());
 
             // Load Buddy NBT Data
             if (existingBuddyData != null && existingBuddyData.getNBTData().isPresent()) {

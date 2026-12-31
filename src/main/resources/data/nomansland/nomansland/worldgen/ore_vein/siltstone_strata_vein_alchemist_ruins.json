@@ -31,7 +31,6 @@
     "type": "constant",
     "value": 40.0
   },
-  "inverted": true,
 
   "filler": {
     "state_provider": {
@@ -117,6 +116,10 @@
       "nomansland:siltstone": {
         "minecraft:stone_stairs": "nomansland:siltstone_stairs",
         "minecraft:stone_slab": "nomansland:siltstone_slab"
+      },
+      "minecraft:stone": {
+        "minecraft:stone_stairs": "minecraft:stone_stairs",
+        "minecraft:stone_slab": "minecraft:stone_slab"
       }
     }
   }

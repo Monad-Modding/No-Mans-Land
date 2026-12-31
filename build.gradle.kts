@@ -141,11 +141,13 @@ dependencies {
     implementation("maven.modrinth:gallery:2.0.2")
 
     compileOnly("maven.modrinth:every-compat:1.21-2.11.28-neoforge")
+    compileOnly("maven.modrinth:caverns-and-chasms:jskpL56c")
 
     compileOnly("maven.modrinth:scaffolding-drops-nearby:1.21.1-3.4-fabric+forge+neo")
     compileOnly("maven.modrinth:collective:1.21.1-8.3-fabric+forge+neo")
     compileOnly("maven.modrinth:brewin-and-chewin:4.2.0+1.21.1-neoforge")
     compileOnly("maven.modrinth:serene-seasons:SPj5bJoM")
+    compileOnly("maven.modrinth:iris:KduFYu4t")
     compileOnly("maven.modrinth:glitchcore:8wmCpbQ2")
     compileOnly("maven.modrinth:supplementaries:1.21-3.5.27-neoforge")
     implementation("maven.modrinth:vanity-core:5.0.2")

@@ -8,7 +8,7 @@
   "type": "farmersdelight:cutting",
   "ingredients": [
     {
-      "item": "nomansland:willow_door"
+      "item": "nomansland:willow_sign"
     }
   ],
   "result": [

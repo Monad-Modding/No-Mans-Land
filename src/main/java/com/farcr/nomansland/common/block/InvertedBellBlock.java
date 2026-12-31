@@ -43,7 +43,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class InvertedBellBlock extends BaseEntityBlock {
+public class InvertedBellBlock extends BaseEntityBlock implements PartialEntityBlock {
     public static DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static int CONTROLLER_PART = offsetToPart(0, 0, 0); // 13
     public static IntegerProperty PART = IntegerProperty.create("part", 0, 3 * 3 * 3 - 1);
@@ -63,6 +63,8 @@ public class InvertedBellBlock extends BaseEntityBlock {
 
     public static final VoxelShape[] BELL_NS = new VoxelShape[3 * 3 * 3];
     public static final VoxelShape[] BELL_EW = new VoxelShape[3 * 3 * 3];
+    public static final VoxelShape[] OUTLINE_NS = new VoxelShape[3 * 3 * 3];
+    public static final VoxelShape[] OUTLINE_EW = new VoxelShape[3 * 3 * 3];
 
     static {
         final VoxelShape lowerRunOuter = Block.box(-10, -16, -10, 26, -14, 26);
@@ -86,6 +88,8 @@ public class InvertedBellBlock extends BaseEntityBlock {
                     final VoxelShape here = Block.box(x * 16, y * 16, z * 16, x * 16 + 16, y * 16 + 16, z * 16 + 16);
                     BELL_NS[i] = Shapes.join(fullBellNS, here, BooleanOp.AND).move(-x, -y, -z);
                     BELL_EW[i] = Shapes.join(fullBellEW, here, BooleanOp.AND).move(-x, -y, -z);
+                    OUTLINE_NS[i] = fullBellNS.move(-x, -y, -z);
+                    OUTLINE_EW[i] = fullBellEW.move(-x, -y, -z);
                 }
             }
         }
@@ -108,11 +112,21 @@ public class InvertedBellBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-        if (state.getValue(HORIZONTAL_FACING).getAxis() == Direction.Axis.X) {
-            return BELL_NS[state.getValue(PART)];
-        } else {
-            return BELL_EW[state.getValue(PART)];
-        }
+        if (state.getValue(HORIZONTAL_FACING).getAxis() == Direction.Axis.X) return OUTLINE_NS[state.getValue(PART)];
+
+        return OUTLINE_EW[state.getValue(PART)];
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return this.getOcclusionShape(state, level, pos);
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        if (state.getValue(HORIZONTAL_FACING).getAxis() == Direction.Axis.X) return BELL_NS[state.getValue(PART)];
+
+        return BELL_EW[state.getValue(PART)];
     }
 
     @Override
@@ -158,7 +172,7 @@ public class InvertedBellBlock extends BaseEntityBlock {
                 if (targetLevel != null && targetLevel.getBlockEntity(target.pos()) instanceof InvertedBellControllerBlockEntity ibbe2) {
                     ibbe.link(ibbe2, true);
                     if (placer != null) {
-                        placer.sendSystemMessage(Component.literal("Successfully linked bell"));
+                        placer.sendSystemMessage(Component.translatable("block.nomansland.inverted_bell.linked"));
                     }
                 }
             }
@@ -262,8 +276,13 @@ public class InvertedBellBlock extends BaseEntityBlock {
     }
 
     @Override
+    public boolean hasBlockEntity(BlockState state) {
+        return state.getValue(PART) == CONTROLLER_PART;
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(final BlockPos blockPos, final BlockState blockState) {
-        return blockState.getValue(PART) == CONTROLLER_PART ? new InvertedBellControllerBlockEntity(blockPos, blockState) : null;
+        return this.hasBlockEntity(blockState) ? new InvertedBellControllerBlockEntity(blockPos, blockState) : null;
     }
 
     @Override

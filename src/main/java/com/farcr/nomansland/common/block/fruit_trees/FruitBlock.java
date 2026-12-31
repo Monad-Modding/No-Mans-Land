@@ -71,6 +71,11 @@ public class FruitBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
+    protected float getMaxVerticalOffset() {
+        return 0.0625f;
+    }
+
+    @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return super.getOcclusionShape(state, level, pos);
     }

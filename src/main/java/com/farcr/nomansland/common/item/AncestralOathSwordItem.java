@@ -66,7 +66,7 @@ public class AncestralOathSwordItem extends SwordItem {
             || entity.getType().is(NMLTags.MALEVOLENT_ENTITIES);
     }
 
-    public static void setUseTime(LivingEntity livingEntity, int useTime, boolean mainHandOnly) {
+    public static void startGlint(LivingEntity livingEntity, boolean mainHandOnly) {
         if (livingEntity.level().isClientSide) return;
         for (ItemStack itemStack : livingEntity.getHandSlots()) {
             if (!itemStack.is(NMLItems.ANCESTRAL_OATH_SWORD)) continue;
@@ -74,17 +74,7 @@ public class AncestralOathSwordItem extends SwordItem {
             if (mainHandOnly && !itemStack.equals(livingEntity.getMainHandItem())) continue;
             else if (!mainHandOnly && !livingEntity.getUseItem().equals(itemStack)) continue;
 
-            itemStack.set(NMLDataComponents.OATH_SWORD_USE_TIME, useTime);
-        }
-    }
-
-    public static void updateUseTime(LivingEntity livingEntity) {
-        if (livingEntity.level().isClientSide) return;
-        for (ItemStack itemStack : livingEntity.getHandSlots()) {
-            if (!itemStack.is(NMLItems.ANCESTRAL_OATH_SWORD)) continue;
-            int useTime = itemStack.getOrDefault(NMLDataComponents.OATH_SWORD_USE_TIME, 0);
-            if (useTime <= 0) continue;
-            itemStack.set(NMLDataComponents.OATH_SWORD_USE_TIME, useTime - 1);
+            itemStack.set(NMLDataComponents.OATH_SWORD_GLINT_START, livingEntity.level().getGameTime());
         }
     }
 
@@ -127,7 +117,7 @@ public class AncestralOathSwordItem extends SwordItem {
                 null, damagedEntity.blockPosition(),
                 NMLSounds.OATH_PARRY.get(), SoundSource.PLAYERS
             );
-            AncestralOathSwordItem.setUseTime(damagedEntity, MAX_GLINT_ANIMATE, false);
+            startGlint(damagedEntity, false);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(damagedEntity, new ClientboundOathSwordParry(
                 damagedEntity.getId(), getHumanoidArm(damagedEntity, damagedEntity.getUsedItemHand()).getId()
             ));

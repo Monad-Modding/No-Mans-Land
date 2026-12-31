@@ -25,7 +25,7 @@ public class InvertedBellProcessor extends StructureProcessor {
     public @Nullable StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfo, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
         if (relativeBlockInfo.state().is(NMLBlocks.INVERTED_BELL) &&
                 relativeBlockInfo.state().getValue(InvertedBellBlock.PART) == InvertedBellBlock.CONTROLLER_PART) {
-            CompoundTag nbt = relativeBlockInfo.nbt();
+            CompoundTag nbt = relativeBlockInfo.nbt() == null ? new CompoundTag() : relativeBlockInfo.nbt().copy();
             nbt.putInt("State", 1);
             return new StructureTemplate.StructureBlockInfo(
                     relativeBlockInfo.pos(), relativeBlockInfo.state(), nbt);

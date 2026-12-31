@@ -7,10 +7,11 @@ import com.farcr.nomansland.common.extension.PlayerExtension;
 import com.farcr.nomansland.common.networking.dream.ClientboundDimensionSyncPacket;
 import com.farcr.nomansland.common.registry.NMLDreamTypes;
 import com.farcr.nomansland.common.registry.worldgen.NMLBiomes;
-import com.mojang.serialization.Lifecycle;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -18,13 +19,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListener;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -34,7 +32,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.WorldData;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.Executor;
@@ -60,14 +57,6 @@ public class DreamLevelHandler implements AutoCloseable {
             ResourceLocation.fromNamespaceAndPath(
                 dreamLocation.getNamespace(),
                 dreamLocation.getPath() + "_" + player.getStringUUID()
-            )
-        );
-    }
-    public static <T> ResourceKey<T> resourceKeyNoPlayer(ResourceKey<? extends Registry<T>> resourceKey, ResourceLocation dreamLocation) {
-        return ResourceKey.create(resourceKey,
-            ResourceLocation.fromNamespaceAndPath(
-                dreamLocation.getNamespace(),
-                dreamLocation.getPath()
             )
         );
     }
@@ -159,7 +148,8 @@ public class DreamLevelHandler implements AutoCloseable {
 
             WorldData worldData = server.getWorldData();
             ChunkProgressListener chunkprogresslistener = ((MinecraftServerExtension) server).nml$getProgressListener();
-            Holder<DimensionType> dreamHolder = registerDimensionType(server.registryAccess(), dreamType, serverPlayer);
+            Holder<DimensionType> dreamHolder = server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE)
+                .getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, NoMansLand.location("dream")));
 
             DreamServerLevel newLevel = new DreamServerLevel(
                 server, executor, storageAccess,
@@ -192,42 +182,5 @@ public class DreamLevelHandler implements AutoCloseable {
     protected void getDHLevel(ServerLevel level) {
         if (!ModList.get().isLoaded("distanthorizons")) return;
         DHLevelWrapper.getDHLevel(level);
-    }
-
-    /*
-    * Has to be separate, in case dreams need any of the dimensiontype
-    * parameters as their own / to be modifiable !!!
-    *
-    * also has to be separate to register on both client and server !!!
-    */
-    public static Holder<DimensionType> registerDimensionType(
-        RegistryAccess registryAccess, DreamType dreamType,
-        Player player, @Nullable ResourceLocation optionalKey
-    ) {
-        Registry<DimensionType> dimensionRegistry =
-            registryAccess.registryOrThrow(Registries.DIMENSION_TYPE);
-
-        DimensionType dimensionType = new DimensionType(
-            OptionalLong.of(18000),
-            false, false, false, true,
-            1d, false, false, 0,
-            128, 128, BlockTags.INFINIBURN_OVERWORLD,
-            BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F,
-            new DimensionType.MonsterSettings(false, false, ConstantInt.of(0), 0)
-        );
-
-        ResourceLocation dreamLocation = NMLDreamTypes.DREAM_TYPES_REGISTRY.getRegistry().get().getKey(dreamType);
-        ResourceKey<DimensionType> dimensionKey = resourceKey(Registries.DIMENSION_TYPE, dreamLocation, player);
-        if (optionalKey != null) dimensionKey = resourceKeyNoPlayer(Registries.DIMENSION_TYPE, optionalKey);
-        if (!dimensionRegistry.containsKey(dimensionKey) && dimensionRegistry instanceof MappedRegistry<DimensionType> writableRegistry) {
-            writableRegistry.unfreeze();
-            writableRegistry.register(dimensionKey, dimensionType,
-                new RegistrationInfo(Optional.empty(), Lifecycle.stable())
-            );
-        }
-        return dimensionRegistry.getHolderOrThrow(dimensionKey);
-    }
-    public static Holder<DimensionType> registerDimensionType(RegistryAccess registryAccess, DreamType dreamType, Player player) {
-        return registerDimensionType(registryAccess, dreamType, player, null);
     }
 }

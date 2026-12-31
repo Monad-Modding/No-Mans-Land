@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.event;
 
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.effect.FlammableEffect;
+import com.farcr.nomansland.common.item.MaskPunches;
 import com.farcr.nomansland.common.mixin.MobInvoker;
 import com.farcr.nomansland.common.registry.*;
 import com.farcr.nomansland.common.registry.entities.NMLEffects;
@@ -75,15 +76,19 @@ public class CombatEvents {
 
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (!(entity instanceof Player || entity instanceof ArmorStand) && helmet.is(NMLItems.ANCIENT_BRONZE_MASK) && source.getEntity() instanceof Player) {
-            int punchCount = helmet.getOrDefault(NMLDataComponents.PUNCH_COUNT, 0);
+            MaskPunches punches = helmet.get(NMLDataComponents.MASK_PUNCHES);
+            long time = entity.level().getGameTime();
+            int punchCount = punches == null || time - punches.lastPunch() >= 100 ? 0 : punches.count();
+
             if (punchCount >= 4) {
                 entity.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                helmet.remove(NMLDataComponents.MASK_PUNCHES);
+
                 if (!(entity instanceof Mob mob) || ((MobInvoker) mob).invokeGetEquipmentDropChance(EquipmentSlot.HEAD) > 0.0F) {
                     entity.spawnAtLocation(helmet.copy());
                 }
             } else {
-                helmet.set(NMLDataComponents.PUNCH_COUNT, punchCount + 1);
-                helmet.set(NMLDataComponents.PUNCH_COOLDOWN, 100);
+                helmet.set(NMLDataComponents.MASK_PUNCHES, new MaskPunches(punchCount + 1, time));
             }
         }
     }

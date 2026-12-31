@@ -60,6 +60,7 @@ public class AncestralEffigyBlock extends HorizontalDirectionalBlock implements 
         FluidState fluidstate = context.getLevel().getFluidState(context.getClickedPos());
         return defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection())
+                .setValue(UP, context.getLevel().getBlockState(context.getClickedPos().above()).is(this))
                 .setValue(WATERLOGGED, fluidstate.getType() == Fluids.WATER);
     }
 

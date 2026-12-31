@@ -77,6 +77,7 @@ void main() {
 
     vec3 colorLine = vec3(1.);
     float timeAdjust = Time / 8.;
+    float drift = fbm(adjustedPosition.xz + timeAdjust);
     for (colorLine *= i; i < 20.0; i++) {
         position.xz += yIntensity + sin(timeAdjust);
         // guessing this behavior has to be explicitly defined?
@@ -88,7 +89,7 @@ void main() {
             1.0
         );
 
-        position.y -= fbm(adjustedPosition.xz + timeAdjust / 1.) * stepSize;
+        position.y -= drift * stepSize;
         colorLine += 1.0 / (stepSize * 0.2) * i;
     }
     colorLine /= 0.5e2;

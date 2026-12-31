@@ -12,6 +12,7 @@ import java.util.Locale;
 public enum Mods {
     FARMERSDELIGHT,
     BLOCKBOX,
+    CAVERNS_AND_CHASMS,
     CREATE,
     BOATLOAD,
     BLUEPRINT,
@@ -21,7 +22,8 @@ public enum Mods {
     VANITY,
     ETCHED,
     FIELDGUIDE,
-    MOONLIGHT;
+    MOONLIGHT,
+    IRIS;
 
     private final String id;
 

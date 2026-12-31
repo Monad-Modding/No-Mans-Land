@@ -3,6 +3,7 @@ package com.farcr.nomansland.common.event;
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.handler.sanctuary_grid.BellSanctuaryGridHandler;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -13,7 +14,7 @@ public class BellSanctuaryEvents {
 
     @SubscribeEvent
     public static void onLevelLoad(final LevelEvent.Load onLoad) {
-        if (onLoad.getLevel() instanceof final ServerLevel sl) {
+        if (onLoad.getLevel() instanceof ServerLevel sl && sl.dimension() == Level.OVERWORLD) {
             BellSanctuaryGridHandler.populateOrCreateData(sl);
         }
     }

@@ -2,8 +2,6 @@ package com.farcr.nomansland.common.handler.sanctuary_grid;
 
 import com.farcr.nomansland.NMLConfig;
 import com.farcr.nomansland.common.world.structure.bell_sanctuary.BellSanctuaryStructurePlacement;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -11,12 +9,15 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Static handler for {@link ServerLevel#getSeed() server level seeds} -> {@link BellSanctuaryGrid grids}
  */
 public class BellSanctuaryGridHandler {
 
-    private static final Long2ObjectMap<BellSanctuaryGrid> LEVEL_SEED_MAP = new Long2ObjectOpenHashMap<>();
+    private static final Map<Long, BellSanctuaryGrid> LEVEL_SEED_MAP = new ConcurrentHashMap<>();
 
     /**
      * Populates {@link BellSanctuaryGridHandler#LEVEL_SEED_MAP} With the given {@link ServerLevel}'s saved data. <p>

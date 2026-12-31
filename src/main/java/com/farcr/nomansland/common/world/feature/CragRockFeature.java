@@ -109,7 +109,7 @@ public class CragRockFeature extends Feature<CragRockFeatureConfiguration> {
             for (int z = -range; z <= range; z++) {
                 // height stuffs
                 int baseHeight = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX() + x, origin.getZ() + z) - depth - 1;
-                double topHeight = origin.getY() + height + NOISE.getValue(pos.getX() * 0.05, 1000 + noiseSampleOffset, pos.getZ() * 0.05) * 2;
+                double topHeight = origin.getY() + height + NOISE.getValue((origin.getX() + x) * 0.05, 1000 + noiseSampleOffset, (origin.getZ() + z) * 0.05) * 2;
                 double maxYDistance = topHeight - (baseHeight + depth);
 
                 // skip if we're inside terrain already
@@ -117,7 +117,7 @@ public class CragRockFeature extends Feature<CragRockFeatureConfiguration> {
 
                 // surface stuffs
                 int surfaceDepth = 0;
-                double soilDepth = 2 + NOISE.getValue(pos.getX() * 0.05, 2000 + noiseSampleOffset, pos.getZ() * 0.05) * 1.5;
+                double soilDepth = 2 + NOISE.getValue((origin.getX() + x) * 0.05, 2000 + noiseSampleOffset, (origin.getZ() + z) * 0.05) * 1.5;
                 boolean placingSurface = false;
 
                 for (int y = Mth.ceil(topHeight); y >= baseHeight; y--) {

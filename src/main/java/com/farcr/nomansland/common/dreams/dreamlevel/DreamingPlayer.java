@@ -47,13 +47,13 @@ public class DreamingPlayer extends Mob {
 
     public DreamPlayerSnapshot getClientSnapshot() {
         UUID uuid = entityData.get(DREAM_PLAYER_SNAPSHOT).uuid();
-        if (uuid == this.getUUID()) return null;
+        if (uuid.equals(this.getUUID())) return null;
         return entityData.get(DREAM_PLAYER_SNAPSHOT);
     }
 
     public ServerPlayer getTetheredPlayer() {
         UUID uuid = entityData.get(DREAM_PLAYER_SNAPSHOT).uuid();
-        if (uuid == this.getUUID()) return null;
+        if (uuid.equals(this.getUUID())) return null;
         if (this.getServer() != null) return this.getServer().getPlayerList().getPlayer(uuid);
         return null;
     }
@@ -85,7 +85,7 @@ public class DreamingPlayer extends Mob {
             Player player = getTetheredPlayer();
             this.remove(RemovalReason.DISCARDED);
             if (returnPlayerToBody)
-                player.teleportTo(level, this.getX(), this.getY(), this.getZ(), Set.of(), player.getXRot(), player.getYRot());
+                player.teleportTo(level, this.getX(), this.getY(), this.getZ(), Set.of(), player.getYRot(), player.getXRot());
             this.getSleepingPos().ifPresent(player::setSleepingPos);
             player.stopSleeping();
             // Recalculate player since old player doesn't exist anymore
@@ -102,8 +102,9 @@ public class DreamingPlayer extends Mob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (discardTether().isPresent())
-            return discardTether().get().hurt(source, amount);
+        Optional<Player> player = this.discardTether();
+        if (player.isPresent()) return player.get().hurt(source, amount);
+
         return super.hurt(source, amount);
     }
 
@@ -130,7 +131,7 @@ public class DreamingPlayer extends Mob {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
 
-        DreamPlayerSnapshot snapshot = getClientSnapshot();
+        DreamPlayerSnapshot snapshot = this.entityData.get(DREAM_PLAYER_SNAPSHOT);
         compound.putUUID("PlayerTether", snapshot.uuid());
         compound.put("PlayerData", snapshot.compoundTag());
         compound.putByte("PlayerCustomization", snapshot.playerModelCustomization());

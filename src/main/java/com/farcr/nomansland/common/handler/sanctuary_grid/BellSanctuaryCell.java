@@ -1,17 +1,17 @@
 package com.farcr.nomansland.common.handler.sanctuary_grid;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BellSanctuaryCell implements Iterable<BellSanctuaryCell.SanctuaryPair> {
 
     private final CellPos pos;
-    private final Map<ChunkPos, SanctuaryPair> trackedPairs = new Object2ObjectOpenHashMap<>();
+    private final Map<ChunkPos, SanctuaryPair> trackedPairs = new ConcurrentHashMap<>();
 
     public BellSanctuaryCell(final int x, final int z) {
         this.pos = new CellPos(x, z);

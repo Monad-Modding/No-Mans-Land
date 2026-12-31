@@ -4,8 +4,8 @@ import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.common.world.structure.bell_sanctuary.BellSanctuaryStructurePlacement;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -18,6 +18,9 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import static com.farcr.nomansland.common.handler.sanctuary_grid.BellSanctuaryGridHandler.*;
 
@@ -44,7 +47,7 @@ public class BellSanctuaryGrid extends SavedData {
      * @return The associated {@link BellSanctuaryCell cell}, or null if none has been generated yet.
      */
     @Nullable
-    public BellSanctuaryCell getCell(final int blockX, final int blockZ) {
+    public synchronized BellSanctuaryCell getCell(final int blockX, final int blockZ) {
         return this.bellSanctuaryCells.get(Math.floorDiv(blockX, getCellSideChunkLength() * 16), Math.floorDiv(blockZ, getCellSideChunkLength() * 16));
     }
 
@@ -52,7 +55,7 @@ public class BellSanctuaryGrid extends SavedData {
      * Attempts to generate a new {@link BellSanctuaryCell.SanctuaryPair Pair} from the given {@link ChunkPos}
      */
     @ApiStatus.Internal
-    public boolean tryGeneratePair(final @NotNull ChunkPos pos, final BellSanctuaryStructurePlacement placement) {
+    public synchronized boolean tryGeneratePair(final @NotNull ChunkPos pos, final BellSanctuaryStructurePlacement placement) {
         final BellSanctuaryCell firstCell = this.generateOrGetCellChunkPos(pos.x, pos.z, true);
 
         //early return as we absolutely know this pair already exists
@@ -115,6 +118,8 @@ public class BellSanctuaryGrid extends SavedData {
             secondCell.addPair(newPair);
         }
 
+        this.setDirty();
+
         if (!FMLLoader.isProduction()) NoMansLand.LOGGER.info("New pair generated between {}, Distance of {} chunks. Took {}ms", newPair, gatheredDistance, watch.getTime());
         if (distanceFailures + pairingFailures > 0) {
             NoMansLand.LOGGER.info("Random position search took {} iterations due to {} distance fails and {} pairing fails ", distanceFailures + pairingFailures, distanceFailures, pairingFailures);
@@ -145,12 +150,12 @@ public class BellSanctuaryGrid extends SavedData {
     }
 
     @ApiStatus.Internal
-    public void clean() {
+    public synchronized void clean() {
         this.bellSanctuaryCells.values().removeIf(BellSanctuaryCell::clean);
     }
 
     @ApiStatus.Internal
-    public BellSanctuaryGrid deserialize(final CompoundTag data, final HolderLookup.Provider prov) {
+    public synchronized BellSanctuaryGrid deserialize(final CompoundTag data, final HolderLookup.Provider prov) {
         this.clean(); //clear data and then repopulate
 
         final long[] sanctuaries = data.getLongArray("sanctuaries");
@@ -181,13 +186,20 @@ public class BellSanctuaryGrid extends SavedData {
 
     @Override
     @ApiStatus.Internal
-    public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider registries) {
-        final LongSet longs = new LongOpenHashSet();
-        for (final BellSanctuaryCell cell : this.bellSanctuaryCells.values()) {
-            for (final BellSanctuaryCell.SanctuaryPair pair : cell) {
-                longs.add(pair.first().toLong());
-                longs.add(pair.second().toLong());
+    public synchronized CompoundTag save(final CompoundTag tag, final HolderLookup.Provider registries) {
+        Set<BellSanctuaryCell.SanctuaryPair> pairs = new LinkedHashSet<>();
+
+        for (BellSanctuaryCell cell : this.bellSanctuaryCells.values()) {
+            for (BellSanctuaryCell.SanctuaryPair pair : cell) {
+                pairs.add(pair);
             }
+        }
+
+        LongList longs = new LongArrayList();
+
+        for (BellSanctuaryCell.SanctuaryPair pair : pairs) {
+            longs.add(pair.first().toLong());
+            longs.add(pair.second().toLong());
         }
 
         tag.put("sanctuaries", new LongArrayTag(longs));

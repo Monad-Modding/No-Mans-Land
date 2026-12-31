@@ -5,6 +5,18 @@
     "nomansland:sconce_soul_torch",
     "nomansland:extinguished_sconce_soul_torch",
     "nomansland:extinguished_torch",
-    "nomansland:extinguished_soul_torch"
+    "nomansland:extinguished_soul_torch",
+    {
+      "id": "nomansland:sconce_cupric_torch",
+      "required": false
+    },
+    {
+      "id": "nomansland:extinguished_cupric_torch",
+      "required": false
+    },
+    {
+      "id": "nomansland:extinguished_sconce_cupric_torch",
+      "required": false
+    }
   ]
 }

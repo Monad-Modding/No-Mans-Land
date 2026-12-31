@@ -79,7 +79,10 @@ public class AnchorListener implements GameEventListener {
 
                 // Add the entity to the dead entity list
                 CompoundTag tag = new CompoundTag();
-                if (livingEntity.save(tag)) monsterAnchorBlockEntity.entityQueue.add(tag);
+                if (livingEntity.save(tag)) {
+                    monsterAnchorBlockEntity.entityQueue.add(tag);
+                    monsterAnchorBlockEntity.setChanged();
+                }
 
                 // Stop the mob from dropping experience and loot
                 livingEntity.skipDropExperience();

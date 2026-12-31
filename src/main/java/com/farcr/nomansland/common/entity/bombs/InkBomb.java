@@ -147,10 +147,10 @@ public class InkBomb extends ThrowableBombEntity {
     @Override
     protected ParticleOptions getParticle(LevelAccessor levelAccessor) {
         return switch (levelAccessor.getRandom().nextInt(4)) {
-            case 0 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0x0b0a09);
-            case 1 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0x131110);
-            case 2 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0x111819);
-            default -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0x1a1c1b);
+            case 0 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xff0b0a09);
+            case 1 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xff131110);
+            case 2 -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xff111819);
+            default -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xff1a1c1b);
         };
     }
 

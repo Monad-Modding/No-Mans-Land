@@ -55,10 +55,9 @@ public class MonsterAnchorBlock extends BaseEntityBlock {
     }
 
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        MonsterAnchorBlockEntity anchor = (MonsterAnchorBlockEntity) level.getBlockEntity(pos);
-        if (anchor.entityQueue.size() >= 20) return 15;
-        if (anchor.entityQueue.size() == 1) return 1;
-        return 15 / (anchor.entityQueue.size() - 1) * anchor.entityQueue.size();
+        if (!(level.getBlockEntity(pos) instanceof MonsterAnchorBlockEntity anchor) || anchor.entityQueue.isEmpty()) return 0;
+
+        return Math.min(15, 1 + (anchor.entityQueue.size() - 1) * 14 / 19);
     }
 
     public int getExpDrop(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity, Entity breaker, ItemStack tool) {

@@ -76,11 +76,11 @@ public class CarvingSelectionScreen extends Screen {
         int slotSize = 22;
         int padding = 4;
 
+        this.offset = Mth.lerp(1 - (float) Math.exp(-1.5f * partialTick), this.offset, this.selectedIndex);
         PoseStack pose = guiGraphics.pose();
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i);
             pose.pushPose();
-            this.offset = Mth.lerp(partialTick / 2, this.offset, this.selectedIndex);
             pose.translate(-this.offset * (slotSize + padding), 0, 0);
 
             int x = i * (slotSize + padding);

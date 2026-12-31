@@ -7,15 +7,18 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
@@ -122,6 +125,10 @@ public class OreVeinSystem {
             ))) return Optional.empty();
         }
 
+        return createInstance(type, centerX, centerZ, minY, maxY, veinRandom);
+    }
+
+    private static Optional<OreVeinInstance> createInstance(OreVeinType type, int centerX, int centerZ, int minY, int maxY, RandomSource veinRandom) {
         int radius = type.radius().sample(veinRandom);
         if (radius <= 0) return Optional.empty();
 
@@ -161,7 +168,63 @@ public class OreVeinSystem {
         return oreVeinsInChunk;
     }
 
-    public static void fill(List<OreVeinInstance> oreVeinsInChunk, WorldGenLevel level, ChunkAccess chunk, RandomState randomState) {
+    public static int place(ServerLevel level, OreVeinType type, BlockPos pos) {
+        WorldGenerationContext context = new WorldGenerationContext(level.getChunkSource().getGenerator(), level);
+        int height = type.maxHeight().sample(level.random, context) - type.minHeight().sample(level.random, context);
+        int minY = pos.getY() - height / 2;
+        Optional<OreVeinInstance> vein = createInstance(type, pos.getX(), pos.getZ(), minY, minY + height, level.random);
+        if (vein.isEmpty()) return 0;
+
+        RandomState random = level.getChunkSource().randomState();
+        BlockPos offset = findNoiseOffset(type, pos, random, level.random);
+        int radius = vein.get().radius();
+        int placed = 0;
+
+        for (int i = SectionPos.blockToSectionCoord(pos.getX() - radius); i <= SectionPos.blockToSectionCoord(pos.getX() + radius); i++) {
+            for (int j = SectionPos.blockToSectionCoord(pos.getZ() - radius); j <= SectionPos.blockToSectionCoord(pos.getZ() + radius); j++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(i, j);
+
+                if (chunk != null) {
+                    placed += fill(List.of(vein.get()), level, chunk, random, offset);
+                }
+            }
+        }
+
+        return placed;
+    }
+
+    private static BlockPos findNoiseOffset(OreVeinType type, BlockPos pos, RandomState randomState, RandomSource random) {
+        NormalNoise oreVeinA = randomState.getOrCreateNoise(Noises.ORE_VEIN_A);
+        NormalNoise oreVeinB = randomState.getOrCreateNoise(Noises.ORE_VEIN_B);
+        NormalNoise gap = randomState.getOrCreateNoise(Noises.ORE_GAP);
+        BlockPos closest = BlockPos.ZERO;
+        double closestRidge = Double.MAX_VALUE;
+
+        for (int i = 0; i < 1000; i++) {
+            BlockPos offset = new BlockPos(random.nextInt(100000), random.nextInt(100000), random.nextInt(100000));
+            int x = pos.getX() + offset.getX();
+            int y = pos.getY() + offset.getY();
+            int z = pos.getZ() + offset.getZ();
+            double ridge = Math.max(Math.abs(oreVeinA.getValue(x * 4, y * 4, z * 4)), Math.abs(oreVeinB.getValue(x * 4, y * 4, z * 4)));
+
+            if (type.invert()) {
+                ridge = 1 - ridge;
+            }
+
+            if (ridge < closestRidge && gap.getValue(x, y, z) > -0.3f) {
+                closest = offset;
+                closestRidge = ridge;
+            }
+        }
+
+        return closest;
+    }
+
+    public static int fill(List<OreVeinInstance> oreVeinsInChunk, WorldGenLevel level, ChunkAccess chunk, RandomState randomState) {
+        return fill(oreVeinsInChunk, level, chunk, randomState, BlockPos.ZERO);
+    }
+
+    private static int fill(List<OreVeinInstance> oreVeinsInChunk, WorldGenLevel level, ChunkAccess chunk, RandomState randomState, BlockPos noiseOffset) {
         ChunkPos chunkpos = chunk.getPos();
         int chunkMinX = chunkpos.getMinBlockX(),
             chunkMinZ = chunkpos.getMinBlockZ();
@@ -174,15 +237,16 @@ public class OreVeinSystem {
             minY = Math.min(minY, oreVeinInstance.minY);
             maxY = Math.max(maxY, oreVeinInstance.maxY);
         }
+        Heightmap.Types floor = level instanceof ServerLevel ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG;
         int maxHeight = Integer.MIN_VALUE;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                maxHeight = Math.max(chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), maxHeight);
+                maxHeight = Math.max(chunk.getHeight(floor, x, z), maxHeight);
             }
         }
         maxY = Math.min(maxY, maxHeight);
         minY = Math.max(minY, chunkMinY + 1);
-        if (minY > maxY) return;
+        if (minY > maxY) return 0;
 
         NormalNoise oreVeinA = randomState.getOrCreateNoise(Noises.ORE_VEIN_A),
                 oreVeinB = randomState.getOrCreateNoise(Noises.ORE_VEIN_B),
@@ -191,13 +255,15 @@ public class OreVeinSystem {
                 oreVeinBField = new InterpolatedNoiseField(chunkHeight, 2, 2),
                 oreGapField = new InterpolatedNoiseField(chunkHeight, 2, 2);
         int fieldStartY = minY - chunkMinY, fieldEndY = maxY - chunkMinY;
-        oreVeinAField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, (x, y, z) -> oreVeinA.getValue(x * 4, y * 4, z * 4));
-        oreVeinBField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, (x, y, z) -> oreVeinB.getValue(x * 4, y * 4, z * 4));
-        oreGapField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, oreGap::getValue);
+        oreVeinAField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, (x, y, z) -> oreVeinA.getValue((x + noiseOffset.getX()) * 4, (y + noiseOffset.getY()) * 4, (z + noiseOffset.getZ()) * 4));
+        oreVeinBField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, (x, y, z) -> oreVeinB.getValue((x + noiseOffset.getX()) * 4, (y + noiseOffset.getY()) * 4, (z + noiseOffset.getZ()) * 4));
+        oreGapField.fill(fieldStartY, fieldEndY, chunkMinX, chunkMinY, chunkMinZ, (x, y, z) -> oreGap.getValue(x + noiseOffset.getX(), y + noiseOffset.getY(), z + noiseOffset.getZ()));
 
         RandomSource fillRandom = randomState.getOrCreateRandomFactory(ORE_VEIN_RANDOM).at(chunkMinX, 0, chunkMinZ);
 
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int placed = 0;
+
         for (int x = 0; x < 16; x++) {
             int worldX = x + chunkMinX;
             pos.setX(worldX);
@@ -205,33 +271,37 @@ public class OreVeinSystem {
                 int worldZ = z + chunkMinZ;
                 pos.setZ(worldZ);
                 for (OreVeinInstance oreVeinInstance : oreVeinsInChunk) {
-                    fillColumnForVein(
-                            oreVeinInstance, x, z, worldX, worldZ, chunkMinY, pos,
+                    placed += fillColumnForVein(
+                            oreVeinInstance, x, z, worldX, worldZ, chunkMinY, floor, pos,
                             oreVeinAField, oreVeinBField, oreGapField,
                             level, chunk, fillRandom
                     );
                 }
             }
         }
+
+        return placed;
     }
 
-    private static void fillColumnForVein(OreVeinInstance veinInstance,
-                                   int localX, int localZ, int worldX, int worldZ, int chunkMinY, BlockPos.MutableBlockPos pos,
+    private static int fillColumnForVein(OreVeinInstance veinInstance,
+                                   int localX, int localZ, int worldX, int worldZ, int chunkMinY, Heightmap.Types floor, BlockPos.MutableBlockPos pos,
                                    InterpolatedNoiseField oreVeinAField, InterpolatedNoiseField oreVeinBField, InterpolatedNoiseField oreGapField,
                                    WorldGenLevel level, ChunkAccess chunk, RandomSource fillRandom) {
         int minY = veinInstance.minY,
             maxY = veinInstance.maxY;
         double xzDistSq = Mth.lengthSquared(worldX - veinInstance.x, worldZ - veinInstance.z);
-        if (xzDistSq > veinInstance.radiusSquared) return;
+        if (xzDistSq > veinInstance.radiusSquared) return 0;
         double xzDist = Math.sqrt(xzDistSq);
 
         int minColumnY = Math.max(minY, chunkMinY + 1),
-            maxColumnY = Math.min(chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, localX, localZ), maxY);
+            maxColumnY = Math.min(chunk.getHeight(floor, localX, localZ), maxY);
 
         LevelChunkSection chunkSection = null;
         int lastSectionIndex = Integer.MIN_VALUE;
 
         OreVeinType veinType = veinInstance.type();
+        int placed = 0;
+
         for (int y = maxColumnY; y >= minColumnY; y--) {
             int localY = y - chunkMinY;
             int sectionY = y & 15;
@@ -245,17 +315,13 @@ public class OreVeinSystem {
             BlockState currentState = chunkSection.getBlockState(localX, sectionY, localZ);
             if (currentState.isAir()) continue;
 
-            double veinANoise = oreVeinAField.retrieve(localX, localY, localZ),
-                   veinBNoise = oreVeinBField.retrieve(localX, localY, localZ),
-                   veinGapNoise = oreGapField.retrieve(localX, localY, localZ);
-            double veinRidgeNoise = Math.max(Math.abs(veinANoise), Math.abs(veinBNoise));
-
             if (veinType.targets(level, pos, currentState)) {
                 int yDist = Math.min(maxY - y, y - minY);
                 int yDiff = maxY - minY;
 
                 if (fillRandom.nextFloat() > veinType.filler().probability()) continue;
 
+                double veinRidgeNoise = Math.max(Math.abs(oreVeinAField.retrieve(localX, localY, localZ)), Math.abs(oreVeinBField.retrieve(localX, localY, localZ)));
                 if (veinType.invert()) veinRidgeNoise = 1 - veinRidgeNoise;
                 float veinRadius = veinInstance.veinRadius();
                 veinRadius = (float) Mth.clampedMap(yDist, 0, yDiff * 0.25F, 0, veinRadius);
@@ -264,15 +330,27 @@ public class OreVeinSystem {
                 veinRidgeNoise = veinRidgeNoise * 64 - veinRadius;
                 if (veinRidgeNoise >= fillRandom.triangle(0.0, veinType.filler().incoherence())) continue;
 
-                if (veinGapNoise > -0.3F &&
+                OreVeinType.OreBlockState oreBlock = veinType.filler();
+
+                if (oreGapField.retrieve(localX, localY, localZ) > -0.3F &&
                         fillRandom.nextFloat() <= veinType.core().probability() &&
                         -veinRidgeNoise >= fillRandom.triangle(veinRadius * 0.5, veinType.core().incoherence() * 0.5F)) {
-                    chunkSection.setBlockState(localX, sectionY, localZ, veinType.core().resolve(fillRandom, pos, currentState), false);
-                } else {
-                    chunkSection.setBlockState(localX, sectionY, localZ, veinType.filler().resolve(fillRandom, pos, currentState), false);
+                    oreBlock = veinType.core();
                 }
+
+                BlockState state = oreBlock.resolve(fillRandom, pos, currentState);
+
+                if (level instanceof ServerLevel) {
+                    level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                } else {
+                    chunkSection.setBlockState(localX, sectionY, localZ, state, false);
+                }
+
+                placed++;
             }
         }
+
+        return placed;
     }
 
     public record OreVeinInstance(OreVeinType type, int x, int z, int minY, int maxY, int radius, int radiusSquared, float veinRadius) {}

@@ -3,6 +3,7 @@ package com.farcr.nomansland.client.renderer.entity;
 import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.client.NMLModelLayers;
 import com.farcr.nomansland.client.model.BuddyModel;
+import com.farcr.nomansland.client.renderer.rendertype.DitherRenderTypes;
 import com.farcr.nomansland.common.entity.buddy.Buddy;
 import com.farcr.nomansland.common.friend.FriendMoon;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -42,7 +43,7 @@ public class BuddyRenderer extends HumanoidMobRenderer<Buddy, BuddyModel<Buddy>>
 
     @Override
     protected RenderType getRenderType(Buddy buddy, boolean bodyVisible, boolean translucent, boolean glowing) {
-        if (buddy.isAscending()) return RenderType.itemEntityTranslucentCull(VariantUtil.resolveTexture(buddy, getTextureLocation(buddy), false));
+        if (buddy.isAscending()) return DitherRenderTypes.entity(VariantUtil.resolveTexture(buddy, getTextureLocation(buddy), false), this.getModel().ascensionAlpha);
         return super.getRenderType(buddy, bodyVisible, translucent, glowing);
     }
 

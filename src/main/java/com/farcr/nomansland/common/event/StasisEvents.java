@@ -29,7 +29,7 @@ public class StasisEvents {
         if (event.getEntity().getItemInHand(InteractionHand.MAIN_HAND).is(NMLItems.ANCESTRAL_OATH_SWORD)
         && !AncestralOathSwordItem.canHurtUnderOath(event.getTarget())) {
             if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-                AncestralOathSwordItem.setUseTime(serverPlayer, AncestralOathSwordItem.MAX_GLINT_ANIMATE, true);
+                AncestralOathSwordItem.startGlint(serverPlayer, true);
                 serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(
                     Component.translatable("item.nomansland.ancestral_oath_sword.refuse")
                         .withColor(0xFFF8D473))

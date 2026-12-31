@@ -50,6 +50,8 @@ public class NMLFlammables {
         fireBlock.setFlammable(NMLBlocks.TRIMMED_BIRCH_PLANKS.get(), 5, 20);
         fireBlock.setFlammable(NMLBlocks.JUNGLE_BOOKSHELF.get(), 30, 20);
         fireBlock.setFlammable(NMLBlocks.TRIMMED_JUNGLE_PLANKS.get(), 5, 20);
+        fireBlock.setFlammable(NMLBlocks.ACACIA_BOOKSHELF.get(), 30, 20);
+        fireBlock.setFlammable(NMLBlocks.TRIMMED_ACACIA_PLANKS.get(), 5, 20);
         fireBlock.setFlammable(NMLBlocks.DARK_OAK_BOOKSHELF.get(), 30, 20);
         fireBlock.setFlammable(NMLBlocks.TRIMMED_DARK_OAK_PLANKS.get(), 5, 20);
         fireBlock.setFlammable(NMLBlocks.CHERRY_BOOKSHELF.get(), 30, 20);

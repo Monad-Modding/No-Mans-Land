@@ -48,12 +48,6 @@ public record ClientboundDreamPacket(
                     ResourceKey<Level> levelKey = DreamLevelHandler.resourceKey(
                         Registries.DIMENSION, dreamType, context.player());
                     dimensionList.add(levelKey);
-
-                    DreamLevelHandler.registerDimensionType(
-                        context.player().registryAccess(),
-                        NMLRegistries.DREAM_TYPE.get(dreamType),
-                        context.player()
-                    );
                 } else clientRenderer.close();
             });
         }

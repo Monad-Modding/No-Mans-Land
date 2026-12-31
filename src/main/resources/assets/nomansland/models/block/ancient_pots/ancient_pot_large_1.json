@@ -1,7 +1,7 @@
 {
 	"format_version": "1.21.6",
 	"credit": "Made by Farcr",
-	"parent": "block/block",
+	"parent": "nomansland:block/ancient_pots/large_pot",
 	"texture_size": [32, 32],
 	"textures": {
 		"bottom": "nomansland:block/dungeon/ancient_pots/ancient_pot_base",

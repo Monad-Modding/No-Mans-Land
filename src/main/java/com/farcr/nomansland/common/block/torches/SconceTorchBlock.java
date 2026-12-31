@@ -3,7 +3,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.MapCodec;
 
 import com.farcr.nomansland.NMLConfig;
-import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
+import com.farcr.nomansland.common.registry.NMLRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -49,13 +49,22 @@ public class SconceTorchBlock extends TorchBlock {
         double d1 = (double) pos.getY() + 0.8D;
         double d2 = (double) pos.getZ() + 0.5D;
         level.addParticle(ParticleTypes.SMOKE, d0, d1, d2, 0, 0, 0);
-        level.addParticle(this.flameParticle, d0, d1, d2, 0, 0, 0);
+        level.addParticle(this.getFlame(), d0, d1, d2, 0, 0, 0);
+    }
+
+    protected SimpleParticleType getFlame() {
+        return this.flameParticle;
     }
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
         if (explosion.canTriggerBlocks() && NMLConfig.TORCH_EXTINGUISHING.get()) {
-            level.setBlockAndUpdate(pos, state.is(NMLBlocks.SCONCE_SOUL_TORCH.block()) ? NMLBlocks.EXTINGUISHED_SCONCE_SOUL_TORCH.get().withPropertiesOf(state) : NMLBlocks.EXTINGUISHED_SCONCE_TORCH.get().withPropertiesOf(state));
+            for (ExtinguishableBlockPairing pair : NMLRegistries.EXTINGUISHABLE_BLOCKS) {
+                if (pair.isLitVersion(state)) {
+                    level.setBlockAndUpdate(pos, pair.extinguishedBlock().withPropertiesOf(state));
+                    break;
+                }
+            }
         }
 
         super.onExplosionHit(state, level, pos, explosion, dropConsumer);

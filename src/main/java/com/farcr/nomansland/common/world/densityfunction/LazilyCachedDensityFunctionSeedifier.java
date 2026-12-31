@@ -9,19 +9,18 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 // applies seeds to density functions outside the RandomState class
 // using dirty, dirty hacks !
 // trying to do this without making a billion extra new objects
 // and overwhelming the garbage collector.
 public abstract class LazilyCachedDensityFunctionSeedifier implements DensityFunction.Visitor {
-    private static final ThreadLocal<Map<WorldGeneratorEntry, LazilyCachedDensityFunctionSeedifier>> visitorCache =
-            ThreadLocal.withInitial(HashMap::new);
+    private static final Map<WorldGeneratorEntry, LazilyCachedDensityFunctionSeedifier> visitorCache = new ConcurrentHashMap<>();
 
     public static DensityFunction.Visitor getOrCreate(WorldGenLevel worldGenLevel) {
-        return visitorCache.get().computeIfAbsent(new WorldGeneratorEntry(worldGenLevel.getSeed(), worldGenLevel.dimensionType()), (level) -> {
+        return visitorCache.computeIfAbsent(new WorldGeneratorEntry(worldGenLevel.getSeed(), worldGenLevel.dimensionType()), (level) -> {
             if (worldGenLevel.getChunkSource() instanceof ServerChunkCache chunkCache) {
                 return new RandomStateBasedDensityFunctionSeedifier(chunkCache.randomState());
             } else {
@@ -30,14 +29,10 @@ public abstract class LazilyCachedDensityFunctionSeedifier implements DensityFun
         });
     }
     public static void clearCache() {
-        visitorCache.get().clear();
+        visitorCache.clear();
     }
 
-    private final ThreadLocal<Map<ResourceKey<NormalNoise.NoiseParameters>, DensityFunction.NoiseHolder>> holderCache;
-
-    public LazilyCachedDensityFunctionSeedifier() {
-        this.holderCache =  ThreadLocal.withInitial(HashMap::new);
-    }
+    private final Map<ResourceKey<NormalNoise.NoiseParameters>, DensityFunction.NoiseHolder> holderCache = new ConcurrentHashMap<>();
 
     @Override
     public DensityFunction apply(DensityFunction densityFunction) {
@@ -47,7 +42,7 @@ public abstract class LazilyCachedDensityFunctionSeedifier implements DensityFun
     @Override
     public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder noiseHolder) {
         NormalNoise.NoiseParameters noiseParameters = noiseHolder.noiseData().value();
-        return this.holderCache.get().computeIfAbsent(noiseHolder.noiseData().unwrapKey().orElseThrow(), (resourceKey) -> modifyNoiseHolder(noiseHolder, noiseParameters));
+        return this.holderCache.computeIfAbsent(noiseHolder.noiseData().unwrapKey().orElseThrow(), (resourceKey) -> modifyNoiseHolder(noiseHolder, noiseParameters));
     }
 
     abstract DensityFunction.NoiseHolder modifyNoiseHolder(DensityFunction.NoiseHolder noiseHolder, NormalNoise.NoiseParameters noiseParameters);
@@ -81,7 +76,7 @@ public abstract class LazilyCachedDensityFunctionSeedifier implements DensityFun
         }
 
         @Override
-        DensityFunction.NoiseHolder modifyNoiseHolder(DensityFunction.NoiseHolder noiseHolder, NormalNoise.NoiseParameters noiseParameters) {
+        synchronized DensityFunction.NoiseHolder modifyNoiseHolder(DensityFunction.NoiseHolder noiseHolder, NormalNoise.NoiseParameters noiseParameters) {
             return new DensityFunction.NoiseHolder(noiseHolder.noiseData(), NormalNoise.create(this.randomSource, noiseParameters));
         }
     }

@@ -155,7 +155,14 @@ public class FourLayeredCauldronBlock extends AbstractCauldronBlock {
                     .orElse(1);
 
             if (!result.isEmpty() && !level.isClientSide()) {
-                itemEntity.discard();
+                ItemStack stack = itemEntity.getItem();
+
+                if (stack.getCount() > 1) {
+                    itemEntity.setItem(stack.copyWithCount(stack.getCount() - 1));
+                } else {
+                    itemEntity.discard();
+                }
+
                 int i = state.getValue(LEVEL) - cost;
                 BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, i);
                 level.setBlockAndUpdate(pos, blockstate);

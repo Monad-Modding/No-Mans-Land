@@ -36,6 +36,14 @@
     {
       "id": "blockbox:soul_brazier",
       "required": false
+    },
+    {
+      "id": "caverns_and_chasms:cupric_torch",
+      "required": false
+    },
+    {
+      "id": "nomansland:sconce_cupric_torch",
+      "required": false
     }
   ]
 }

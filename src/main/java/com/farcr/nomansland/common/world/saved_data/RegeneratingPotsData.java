@@ -37,7 +37,7 @@ public class RegeneratingPotsData extends SavedData {
         }
     }
 
-    public final Long2ObjectMap<Entry> regeneratingPots = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<Entry> regeneratingPots = new Long2ObjectOpenHashMap<>();
     public final ServerLevel level;
     public static final String NAME = "regenerating_pots";
 
@@ -75,7 +75,7 @@ public class RegeneratingPotsData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider provider) {
+    public synchronized CompoundTag save(final CompoundTag tag, final HolderLookup.Provider provider) {
         final ListTag listTag = new ListTag();
 
         final BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -98,7 +98,7 @@ public class RegeneratingPotsData extends SavedData {
         return tag;
     }
 
-    public void tick() {
+    public synchronized void tick() {
         if (this.regeneratingPots.isEmpty()) return;
 
         final BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -154,12 +154,12 @@ public class RegeneratingPotsData extends SavedData {
         PacketDistributor.sendToPlayersTrackingChunk(this.level, new ChunkPos(pos), new ClientboundPotRegenerationPacket(pos, variant.model(), ASSEMBLE_TICKS, boxes.size() > MAX_BOXES ? boxes.subList(0, MAX_BOXES) : boxes));
     }
 
-    public void addPot(final BlockPos pos, final PotData data, final int delay) {
+    public synchronized void addPot(BlockPos pos, PotData data, int delay) {
         this.regeneratingPots.put(pos.asLong(), new Entry(data, delay));
         this.setDirty();
     }
 
-    public void removePot(final BlockPos pos) {
+    public synchronized void removePot(BlockPos pos) {
         if (this.regeneratingPots.remove(pos.asLong()) != null) {
             this.setDirty();
         }

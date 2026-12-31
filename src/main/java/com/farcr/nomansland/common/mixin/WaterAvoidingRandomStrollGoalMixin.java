@@ -26,7 +26,7 @@ public class WaterAvoidingRandomStrollGoalMixin extends RandomStrollGoalMixin {
             if (wardedSpacesData.isWarded(this.mob.level(), this.mob.blockPosition())) {
                 final Pair<BlockPos, Integer> pair = wardedSpacesData.getAffectingEffigyAt(this.mob.level(), this.mob.blockPosition());
 
-                if (pair != null) {
+                if (pair != null && pair.right() > 0) {
                     final int effigyRange = pair.right();
                     final BlockPos effigyPos = pair.left();
 

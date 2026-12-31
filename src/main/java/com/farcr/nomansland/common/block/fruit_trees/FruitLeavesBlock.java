@@ -48,6 +48,8 @@ public class FruitLeavesBlock extends LeavesBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.randomTick(state, level, pos, random);
+        if (!level.getBlockState(pos).is(this)) return;
+
         int fruitLeaves = 0;
         int regularLeaves = 0;
         if (!state.getValue(PERSISTENT)) {
@@ -63,8 +65,10 @@ public class FruitLeavesBlock extends LeavesBlock {
                 }
             }
 
-            if (regularLeaves < 4) rot(level, pos, state);
-            if (fruitLeaves > 4) rot(level, pos, state);
+            if (regularLeaves < 4 || fruitLeaves > 4) {
+                this.rot(level, pos, state);
+                return;
+            }
         }
         // place or grow the fruit block underneath
         BlockPos fruitPos = pos.below();

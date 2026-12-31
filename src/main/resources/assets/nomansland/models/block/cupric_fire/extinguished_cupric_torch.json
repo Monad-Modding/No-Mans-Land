@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_torch",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "torch": "nomansland:block/cupric_fire/extinguished_cupric_torch"
+  }
+}

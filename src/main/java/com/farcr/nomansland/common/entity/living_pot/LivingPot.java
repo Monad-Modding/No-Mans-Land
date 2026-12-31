@@ -44,6 +44,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -218,6 +219,7 @@ public class LivingPot extends PathfinderMob implements NeutralMob, ContainerSin
         pot.setVariant(be.variant, be.getBlockState());
         pot.contents.copyFrom(be.getContents());
         pot.setHomePos(pos);
+        pot.setCustomName(be.getCustomName());
         return pot;
     }
 
@@ -460,10 +462,11 @@ public class LivingPot extends PathfinderMob implements NeutralMob, ContainerSin
         PotVariant variant = getVariant();
         if (variant == null || level().isClientSide) return;
 
-        level().setBlockAndUpdate(pos, getBlockState());
+        level().setBlockAndUpdate(pos, getBlockState().setValue(BlockStateProperties.WATERLOGGED, this.level().getFluidState(pos).getType() == Fluids.WATER));
         if (level().getBlockEntity(pos) instanceof PotBlockEntity be) {
             be.variant = variant;
             be.getContents().copyFrom(this.contents);
+            be.setCustomName(this.getCustomName());
             be.setChanged();
         }
         if (hasModifier(PotModifier.TRAPPED) && level() instanceof ServerLevel serverLevel) {
@@ -681,6 +684,10 @@ public class LivingPot extends PathfinderMob implements NeutralMob, ContainerSin
 
     public int getReturnTimer() {
         return returnTimer;
+    }
+
+    public void delayReturn() {
+        this.returnTimer = 200;
     }
 
     public void setStoredItem(ItemStack item) {

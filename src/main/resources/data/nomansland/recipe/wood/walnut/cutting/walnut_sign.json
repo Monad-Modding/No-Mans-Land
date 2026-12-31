@@ -8,7 +8,7 @@
   "type": "farmersdelight:cutting",
   "ingredients": [
     {
-      "item": "nomansland:walnut_door"
+      "item": "nomansland:walnut_sign"
     }
   ],
   "result": [

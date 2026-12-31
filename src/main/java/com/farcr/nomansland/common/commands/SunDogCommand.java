@@ -21,10 +21,10 @@ public class SunDogCommand {
         SunDog sunDog = SunDog.getOrDefault(level);
         if (sunDog.isActive()) {
             sunDog.end();
-            context.getSource().sendSuccess(() -> Component.literal("Sun dog ended"), true);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.sundog.ended"), true);
         } else {
             sunDog.forceStart();
-            context.getSource().sendSuccess(() -> Component.literal("Sun dog started"), true);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.sundog.started"), true);
         }
         return 1;
     }

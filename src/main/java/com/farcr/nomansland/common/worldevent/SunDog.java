@@ -30,6 +30,7 @@ public class SunDog extends SavedData {
     RandomSource morningRandom, stormEndRandom;
     boolean active;
     long startTime, endTime;
+    private long day = -1;
 
     public SunDog(ServerLevel level) {
         this.level = level;
@@ -58,9 +59,17 @@ public class SunDog extends SavedData {
     }
 
     public void tick() {
-        if (!active) return;
-        if (level == null) return;
-        if (level.getGameTime() >= endTime) end();
+        long day = this.level.getDayTime() / 24000;
+
+        if (this.day != -1 && day > this.day && this.level.dimensionType().hasSkyLight()) {
+            this.maybeStartFromMorning();
+        }
+
+        this.day = day;
+
+        if (this.active && this.level.getGameTime() >= this.endTime) {
+            this.end();
+        }
     }
 
     boolean attemptStart(RandomSource random) {

@@ -1,6 +1,7 @@
 {
   "parent": "nomansland:entity/bomb",
   "textures": {
-    "texture": "nomansland:entity/bombs/firebomb"
+    "texture": "nomansland:entity/bombs/firebomb",
+    "particle": "#texture"
   }
 }

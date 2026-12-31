@@ -101,7 +101,7 @@ public class Goose extends Animal {
 
         if (player != null) {
             getBrain().getMemory(MemoryModuleType.ANGRY_AT).ifPresent(angryAt -> {
-                if (angryAt == player.getUUID()) {
+                if (angryAt.equals(player.getUUID())) {
                     getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
                 }
             });

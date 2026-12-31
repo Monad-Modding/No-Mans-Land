@@ -49,6 +49,10 @@ public class NMLBlockTagsProvider extends BlockTagsProvider {
         }
 
         tag(BlockTags.CAULDRONS).addOptional(NoMansLand.location("pot_of_witch_stew"));
+        tag(BlockTags.WALL_POST_OVERRIDE)
+                .addOptional(NoMansLand.location("sconce_cupric_torch"))
+                .addOptional(NoMansLand.location("extinguished_cupric_torch"))
+                .addOptional(NoMansLand.location("extinguished_sconce_cupric_torch"));
         tag(NMLTags.TREE_GROUND).addTags(BlockTags.DIRT, Tags.Blocks.SANDS).add(Blocks.MUD);
         tag(NMLTags.CATCHES_DRIPS).addOptional(ResourceLocation.fromNamespaceAndPath("create", "basin"));
 

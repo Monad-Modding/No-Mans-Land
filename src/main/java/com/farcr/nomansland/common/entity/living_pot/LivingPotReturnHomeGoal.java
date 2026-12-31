@@ -1,8 +1,12 @@
 package com.farcr.nomansland.common.entity.living_pot;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
@@ -32,6 +36,7 @@ public class LivingPotReturnHomeGoal extends Goal {
     public boolean canContinueToUse() {
         if (!pot.isIdle()) return false;
         if (phase == Phase.SLEEPING) return sleepTicks < SLEEP_DURATION;
+        if (this.pot.getReturnTimer() > 0) return false;
         BlockPos home = pot.getHomePos();
         return home == null || pot.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > ARRIVE_RANGE_SQ;
     }
@@ -54,10 +59,17 @@ public class LivingPotReturnHomeGoal extends Goal {
 
             pot.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0);
 
-            if (pot.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) <= ARRIVE_RANGE_SQ || pot.getNavigation().isDone()) {
+            boolean arrived = this.pot.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) <= ARRIVE_RANGE_SQ;
+            if (arrived || this.pot.getNavigation().isDone()) {
+                BlockPos placePos = this.choosePlacePos(arrived ? home : this.pot.blockPosition());
+                if (placePos == null) {
+                    this.pot.delayReturn();
+                    return;
+                }
+
+                this.pot.setHomePos(placePos);
                 phase = Phase.SLEEPING;
                 sleepTicks = 0;
-                BlockPos placePos = choosePlacePos(home);
                 pot.setPos(placePos.getX() + 0.5, placePos.getY(), placePos.getZ() + 0.5);
                 pot.setDeltaMovement(0, 0, 0);
                 pot.getNavigation().stop();
@@ -70,8 +82,10 @@ public class LivingPotReturnHomeGoal extends Goal {
             sleepTicks++;
             if (sleepTicks >= SLEEP_DURATION) {
                 pot.setSleeping(false);
-                if (targetPos != null) {
-                    placeBlockAt(targetPos);
+                if (this.targetPos != null && this.canPlaceAt(this.pot.level(), this.targetPos)) {
+                    this.pot.placeAsBlock(this.targetPos);
+                } else {
+                    this.pot.delayReturn();
                 }
             }
         }
@@ -85,30 +99,31 @@ public class LivingPotReturnHomeGoal extends Goal {
         targetPos = null;
     }
 
-    private BlockPos choosePlacePos(BlockPos home) {
-        Level level = pot.level();
-        if (canPlaceAt(level, home)) return home;
+    @Nullable
+    private BlockPos choosePlacePos(BlockPos center) {
+        Level level = this.pot.level();
+        if (this.canPlaceAt(level, center)) return center;
 
         for (int r = 1; r <= 3; r++) {
-            for (BlockPos pos : BlockPos.betweenClosed(home.offset(-r, -1, -r), home.offset(r, 1, r))) {
-                if (canPlaceAt(level, pos)) {
-                    pot.setHomePos(pos.immutable());
-                    return pos.immutable();
-                }
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -1, -r), center.offset(r, 1, r))) {
+                if (this.canPlaceAt(level, pos)) return pos.immutable();
             }
         }
 
-        BlockPos fallback = pot.blockPosition();
-        pot.setHomePos(fallback);
-        return fallback;
+        return null;
     }
 
     private boolean canPlaceAt(Level level, BlockPos pos) {
-        return (level.getBlockState(pos).isAir() || level.getBlockState(pos).canBeReplaced())
-                && level.getBlockState(pos.below()).isSolid();
+        if (!level.getBlockState(pos.below()).isSolid()) return false;
+        if (!this.isFree(level, pos)) return false;
+
+        return !this.pot.isLarge() || this.isFree(level, pos.above());
     }
 
-    private void placeBlockAt(BlockPos pos) {
-        pot.placeAsBlock(pos);
+    private boolean isFree(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        FluidState fluid = state.getFluidState();
+
+        return state.canBeReplaced() && (fluid.isEmpty() || fluid.is(FluidTags.WATER));
     }
 }

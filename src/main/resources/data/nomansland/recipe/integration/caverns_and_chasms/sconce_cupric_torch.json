@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "caverns_and_chasms"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#T#",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:iron_nugget"
+    },
+    "T": {
+      "item": "caverns_and_chasms:cupric_torch"
+    }
+  },
+  "result": {
+    "id": "nomansland:sconce_cupric_torch",
+    "count": 1
+  }
+}

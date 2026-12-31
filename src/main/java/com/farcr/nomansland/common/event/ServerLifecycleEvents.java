@@ -4,6 +4,7 @@ import com.farcr.nomansland.NoMansLand;
 import com.farcr.nomansland.client.renderer.dreams.ClientDreamRenderer;
 import com.farcr.nomansland.common.commands.DreamCommand;
 import com.farcr.nomansland.common.commands.MeetingPointCommand;
+import com.farcr.nomansland.common.commands.OreVeinCommand;
 import com.farcr.nomansland.common.commands.SunDogCommand;
 import com.farcr.nomansland.common.dreams.DreamManager;
 import com.farcr.nomansland.common.dreams.dreamlevel.DreamingPlayer;
@@ -42,6 +43,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ServerLifecycleEvents {
     @SubscribeEvent
     public static void onServerStart(ServerAboutToStartEvent event) {
+        BuddyChunkAnchor.clearQueuedAnchors();
         NMLBiomes.CAVES_HOLDER = event.getServer().registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(NMLBiomes.CAVES);
         NMLBiomes.CAVE_DEPTHS_HOLDER = event.getServer().registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(NMLBiomes.CAVE_DEPTHS);
         NMLBiomes.ALCHEMIST_RUINS_HOLDER = event.getServer().registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(NMLBiomes.ALCHEMIST_RUINS);
@@ -80,6 +82,7 @@ public class ServerLifecycleEvents {
         DreamCommand.register(event.getDispatcher(), event.getBuildContext());
         SunDogCommand.register(event.getDispatcher());
         MeetingPointCommand.register(event.getDispatcher());
+        OreVeinCommand.register(event.getDispatcher());
     }
 
     @SubscribeEvent

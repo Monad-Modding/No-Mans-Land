@@ -33,16 +33,8 @@ public class ItemBehaviorEvents {
 
             ItemStack stack = entity.getItemBySlot(EquipmentSlot.HEAD);
             if (stack.is(NMLItems.ANCIENT_BRONZE_MASK)) {
-                int punchCooldown = stack.getOrDefault(NMLDataComponents.PUNCH_COOLDOWN, 0);
-                if (punchCooldown > 0)
-                    stack.set(NMLDataComponents.PUNCH_COOLDOWN, punchCooldown - 1);
-                else if (stack.getOrDefault(NMLDataComponents.PUNCH_COUNT, 0) > 0)
-                    stack.set(NMLDataComponents.PUNCH_COUNT, 0);
-
                 if (entity instanceof Enemy) entity.addEffect(new MobEffectInstance(NMLEffects.PACIFIED, 200, 0, false, true, true));
             }
-            
-            AncestralOathSwordItem.updateUseTime(entity);
         }
     }
 

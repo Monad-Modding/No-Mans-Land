@@ -1,16 +1,55 @@
 ### Additions
-- The chance of anachronistic playing when high up is now configurable
-- Small flowers can now be cut into dyes with Farmer's Delight
-- Added a config option for replacing Create's honeyed apple
-- Added proper lang for our music
+- Added ore veins to the `/place` command
+- Added cupric sconces when Caverns & Chasms is installed
 
 ### Changes
-- Updated Boatload integration
-- Updated Gallery integration
+- Sun dogs now have a 10% chance of appearing every morning
+- Pear leaves now drop autumnal oak saplings
+- Geese now follow players holding pumpkin seeds
+- All tile slabs and stairs now line up with their full blocks
+- Improved warding effigy performance
+- Ancient pots now keep their name as a block, as a living pot, and as an item
+- Making paths and tilling now drops the plants and snow on top
 
 ### Fixes
-- Fix baby goose model floating
-- Fixed ancient pots being invisible when picked up with Carry On
-- Fixed debug screen text getting darker after a dream with Iris
-- Fixed snow under frosted grass being lit differently from the snow around it with Sodium
-- Fixed Lithium not being able to optimize buddies
+- Fixed possible server hangs with C2ME or Async
+- Fixed inverted bells sometimes linking to the wrong sanctuary or to none after a reload
+- Fixed monster anchors losing queued mobs on reload
+- Fixed cauldron recipes using up the whole stack for one result
+- Fixed bandages sometimes healing the wrong target
+- Fixed waking from a dream swapping your pitch and yaw
+- Fixed getting hurt while dreaming waking you twice
+- Fixed dream timers not always being saved
+- Fixed buddy anchors and sun dogs not working with Snow! Real Magic
+- Fixed witches no longer going for stew after a reload
+- Fixed angry geese not calming down when fed after a reload
+- Fixed a milk bucket only filling a partly filled milk cauldron to 3 of 4
+- Fixed awkward residue not downgrading potions from other mods
+- Fixed fruit leaves growing fruit as they turn into plain leaves
+- Fixed the monster anchor's comparator output going above 15
+- Fixed spike traps ignoring water when placed
+- Fixed ancestral effigies not connecting to one above
+- Fixed NML trapdoors and walnut and willow signs not being cuttable on a cutting board
+- Fixed snow paths dropping a snow block with any tool
+- Fixed paths leaving grass and snow layers on top of them
+- Fixed the Sticks and Rope advancement not loading
+- Fixed acacia bookshelves and trimmed acacia planks not burning
+- Fixed ink bomb particles being invisible
+- Fixed ink cloud particles and the living urn's trail and spin running twice per tick
+- Fixed crag rocks reading their noise one column off
+- Fixed apples and pears hanging loose from their leaves
+- Fixed translucent dust having the wrong blue
+- Fixed the moonlight basin's beam animating backwards
+- Fixed deer with no variant having their adult and baby textures swapped
+- Fixed "Tried to load a block entity" log spam
+- Fixed large living pots deleting the block above them when settling down
+- Fixed living pots teleporting home when they couldn't reach it
+- Fixed living pots creating or removing water when settling down
+- Fixed waxed ancient pots dropping an extra pot and honeycomb when removed
+- Fixed ascending buddies hiding things behind them as they fade
+- Fixed buddies spawning a block above the ground
+- Fixed buddies that died in another dimension respawning there instead of at their fairy ring
+- Fixed thrown explosives having no subtitles
+- Fixed Map Atlases mapping dreams
+- Fixed monster anchors lagging the game with many queued mobs
+- Fixed queued mobs that split on death splitting over and over in a monster anchor

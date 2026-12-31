@@ -21,6 +21,7 @@ import com.farcr.nomansland.client.renderer.effect.GreyscaleEffectRenderer;
 import com.farcr.nomansland.client.renderer.entity.*;
 import com.farcr.nomansland.client.renderer.rendertype.AncestralGlintRenderLayer;
 import com.farcr.nomansland.client.renderer.rendertype.AncestralGlintRenderType;
+import com.farcr.nomansland.client.renderer.rendertype.DitherRenderTypes;
 import com.farcr.nomansland.client.renderer.rendertype.MoonlightGlowRenderType;
 import com.farcr.nomansland.common.block.FrostedGrassBlock;
 import com.farcr.nomansland.common.integration.Mods;
@@ -195,6 +196,7 @@ public class ClientSetupEvents {
     @SubscribeEvent
     public static void registerReloadListeners(final RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(DialogueLangLoader.INSTANCE);
+        event.registerReloadListener(DitherRenderTypes.INSTANCE);
     }
 
     @SubscribeEvent
@@ -287,6 +289,7 @@ public class ClientSetupEvents {
     @SubscribeEvent
     public static void registerShaders(final RegisterShadersEvent event) throws IOException {
         if (GraphicsCompat.customShadersSupported()) {
+            GraphicsCompat.tryRegister(event, "rendertype_entity_dither", DefaultVertexFormat.NEW_ENTITY, DitherRenderTypes::setShader);
 //            GraphicsCompat.tryRegister(event, "rendertype_moonlight", DefaultVertexFormat.NEW_ENTITY,
 //                    shader -> MoonlightRayParticle.MOONLIGHT_RENDER_SHADER = shader);
             GraphicsCompat.tryRegister(event, "rendertype_moonlight_glow", DefaultVertexFormat.POSITION_TEX,

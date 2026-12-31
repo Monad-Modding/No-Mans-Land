@@ -1,6 +1,7 @@
 package com.farcr.nomansland.common.item;
 
 import com.farcr.nomansland.NMLConfig;
+import com.farcr.nomansland.common.extension.PlayerExtension;
 import com.farcr.nomansland.common.networking.ClientboundBandageSoundPacket;
 import com.farcr.nomansland.common.registry.items.NMLItems;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -28,24 +29,23 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class BandageItem extends Item {
-    protected static final ThreadLocal<LivingEntity> TARGET_ENTITY = new ThreadLocal<>();
-
     public BandageItem(Properties properties) {
         super(properties);
     }
 
     protected LivingEntity getTargetEntity(LivingEntity user) {
-        LivingEntity target = TARGET_ENTITY.get();
-        if (target == null || target.isDeadOrDying()) {
-            return user;
+        if (user instanceof PlayerExtension extension) {
+            LivingEntity target = extension.nml$getBandageTarget();
+            if (target != null && !target.isDeadOrDying()) return target;
         }
-        return target;
+
+        return user;
     }
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, LivingEntity target, @NotNull InteractionHand hand) {
         if (!target.isDeadOrDying() && target != player && !player.getCooldowns().isOnCooldown(stack.getItem())) {
-            TARGET_ENTITY.set(target);
+            ((PlayerExtension) player).nml$setBandageTarget(target);
             player.startUsingItem(hand);
             if (player instanceof ServerPlayer sp) PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, new ClientboundBandageSoundPacket(sp.getId(), target.getId()));
             return InteractionResult.CONSUME;
@@ -60,7 +60,10 @@ public class BandageItem extends Item {
         }
 
         LivingEntity target = getTargetEntity(user);
-        TARGET_ENTITY.remove();
+
+        if (user instanceof PlayerExtension extension) {
+            extension.nml$setBandageTarget(null);
+        }
 
         PotionContents potionContents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
         potionContents.forEachEffect((effect) -> {
@@ -88,10 +91,11 @@ public class BandageItem extends Item {
 
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity user, @NotNull ItemStack stack, int remainingUseDuration) {
-        LivingEntity target = TARGET_ENTITY.get();
-        if (target != null && user instanceof Player player) {
-            if (target.isDeadOrDying() || player.distanceTo(target) > 4.0) {
-                TARGET_ENTITY.remove();
+        if (user instanceof Player player && user instanceof PlayerExtension extension) {
+            LivingEntity target = extension.nml$getBandageTarget();
+
+            if (target != null && (target.isDeadOrDying() || player.distanceTo(target) > 4)) {
+                extension.nml$setBandageTarget(null);
                 player.stopUsingItem();
             }
         }
@@ -99,7 +103,9 @@ public class BandageItem extends Item {
 
     @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity user, int timeCharged) {
-        TARGET_ENTITY.remove();
+        if (user instanceof PlayerExtension extension) {
+            extension.nml$setBandageTarget(null);
+        }
     }
 
     public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
@@ -115,6 +121,8 @@ public class BandageItem extends Item {
 //    }
 
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+        ((PlayerExtension) player).nml$setBandageTarget(null);
+
         if (player instanceof ServerPlayer sp) PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, new ClientboundBandageSoundPacket(sp.getId(), -1));
         return ItemUtils.startUsingInstantly(level, player, hand);
     }

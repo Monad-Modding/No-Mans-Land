@@ -31,11 +31,10 @@ public class MeetingPointCommand {
     private static int query(CommandContext<CommandSourceStack> context) {
         BlockPos current = FriendMoon.getMeetingPointPosition(context.getSource().getLevel());
         if (current == null) {
-            context.getSource().sendSuccess(() -> Component.literal("No meeting point exists in this world"), false);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.meeting_point.none"), false);
             return 0;
         }
-        context.getSource().sendSuccess(() -> Component.literal(
-            "Meeting point is at " + current.getX() + ", " + current.getZ()), false);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.meeting_point.query", current.getX(), current.getZ()), false);
         return 1;
     }
 
@@ -44,14 +43,13 @@ public class MeetingPointCommand {
         apply(context.getSource().getServer(), chunkPos);
 
         BlockPos center = chunkPos.getMiddleBlockPosition(0);
-        context.getSource().sendSuccess(() -> Component.literal(
-            "Meeting point moved to " + center.getX() + ", " + center.getZ()), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.meeting_point.set", center.getX(), center.getZ()), true);
         return 1;
     }
 
     private static int reset(CommandContext<CommandSourceStack> context) {
         apply(context.getSource().getServer(), null);
-        context.getSource().sendSuccess(() -> Component.literal("Meeting point reset to its generated position"), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.nomansland.meeting_point.reset"), true);
         return 1;
     }
 

@@ -5,6 +5,7 @@ import com.farcr.nomansland.common.definitions.ItemLikeDefinition;
 import com.farcr.nomansland.common.integration.FDIntegration;
 import com.farcr.nomansland.common.integration.Mods;
 import com.farcr.nomansland.common.integration.boatload.BoatloadIntegration;
+import com.farcr.nomansland.common.integration.cavernsandchasms.CCIntegration;
 import com.farcr.nomansland.common.integration.nirvana.NirvanaIntegration;
 import com.farcr.nomansland.common.registry.blocks.NMLBlocks;
 import com.farcr.nomansland.common.registry.items.NMLItems;
@@ -442,6 +443,7 @@ public class CreativeModeTabHandler {
         insertBefore(DARK_OAK_SIGN, MAPLE_HANGING_SIGN);
         insertBefore(MANGROVE_SIGN, WILLOW_SIGN);
         insertBefore(MANGROVE_SIGN, WILLOW_HANGING_SIGN);
+        if (Mods.CAVERNS_AND_CHASMS.isLoaded()) insertAfter(REDSTONE_TORCH, CCIntegration.SCONCE_CUPRIC_TORCH_ITEM);
         insertAfter(REDSTONE_TORCH, NMLItems.SCONCE_SOUL_TORCH);
         insertAfter(REDSTONE_TORCH, NMLItems.SCONCE_TORCH);
         insertAfter(CAULDRON, TAP);

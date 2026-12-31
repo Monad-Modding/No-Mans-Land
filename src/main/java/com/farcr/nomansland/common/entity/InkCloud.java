@@ -44,34 +44,7 @@ public class InkCloud extends LingeringCloud {
             move(MoverType.SELF, getDeltaMovement());
         }
 
-        if (level.isClientSide) {
-            boolean isWaiting = isWaiting();
-            float radius = getRadius();
-            double centerY = getY() + getBbHeight() / 2.0;
-
-            if (isWaiting && random.nextInt(2) == 0) return;
-
-            ParticleOptions particle = getParticle(level);
-            int count = isWaiting ? 2 : Mth.ceil(Math.PI * radius * radius);
-            float spread = isWaiting ? 0.2F : radius;
-
-            for (int i = 0; i < count; i++) {
-                double theta = random.nextDouble() * Mth.TWO_PI;
-                double phi = Math.acos(2 * random.nextDouble() - 1);
-                double r = spread * Math.cbrt(random.nextDouble());
-
-                double sinPhi = Math.sin(phi);
-                double x = getX() + r * sinPhi * Math.cos(theta);
-                double y = centerY + r * Math.cos(phi);
-                double z = getZ() + r * sinPhi * Math.sin(theta);
-
-                if (isWaiting) {
-                    level.addAlwaysVisibleParticle(particle, x, y, z, 0, 0, 0);
-                } else {
-                    level.addAlwaysVisibleParticle(particle, x, y, z, (0.5 - random.nextDouble()) * 0.15, 0.01, (0.5 - random.nextDouble()) * 0.15);
-                }
-            }
-        }
+        if (level.isClientSide) return;
 
         if (tickCount % 10 == 0) {
             double centerY = getY() + getBbHeight() / 2.0;

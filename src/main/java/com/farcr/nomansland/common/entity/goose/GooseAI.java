@@ -2,6 +2,7 @@ package com.farcr.nomansland.common.entity.goose;
 
 import com.farcr.nomansland.common.entity.ai.LeapAtTargetBehavior;
 import com.farcr.nomansland.common.registry.entities.NMLEntities;
+import com.farcr.nomansland.common.registry.entities.NMLSensors;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -28,7 +29,8 @@ public class GooseAI {
             SensorType.HURT_BY,
             SensorType.NEAREST_PLAYERS,
             SensorType.IS_IN_WATER,
-            SensorType.NEAREST_ADULT
+            SensorType.NEAREST_ADULT,
+            NMLSensors.GOOSE_TEMPTATIONS.get()
     );
 
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
@@ -46,7 +48,10 @@ public class GooseAI {
             MemoryModuleType.AVOID_TARGET,
             MemoryModuleType.BREED_TARGET,
             MemoryModuleType.NEAREST_VISIBLE_ADULT,
-            MemoryModuleType.IS_PANICKING
+            MemoryModuleType.IS_PANICKING,
+            MemoryModuleType.TEMPTING_PLAYER,
+            MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+            MemoryModuleType.IS_TEMPTED
     );
 
     public static Brain.Provider<Goose> brainProvider() {
@@ -75,7 +80,8 @@ public class GooseAI {
                 ImmutableList.of(
                         new LookAtTargetSink(45, 90),
                         new MoveToTargetSink(),
-                        new GooseCoreBehavior()
+                        new GooseCoreBehavior(),
+                        new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
                 )
         );
     }
@@ -85,6 +91,7 @@ public class GooseAI {
                 Activity.IDLE,
                 ImmutableList.of(
                         Pair.of(0, new AnimalMakeLove(NMLEntities.GOOSE.get(), 1, 1)),
+                        Pair.of(1, new FollowTemptation(goose -> 1.25f)),
                         Pair.of(1, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
                         Pair.of(2, new RandomLookAround(UniformInt.of(150, 250), 30.0F, 0.0F, 0.0F)),
                         Pair.of(3, new RunOne<>(

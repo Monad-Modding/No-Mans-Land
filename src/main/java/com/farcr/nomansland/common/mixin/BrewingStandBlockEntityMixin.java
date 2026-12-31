@@ -1,6 +1,7 @@
 package com.farcr.nomansland.common.mixin;
 
 import com.farcr.nomansland.common.registry.items.NMLItems;
+import com.farcr.nomansland.common.registry.items.NMLPotions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
@@ -58,24 +59,12 @@ public class BrewingStandBlockEntityMixin {
     private static boolean nml$isUpgradedPotion(ItemStack stack) {
         if (!stack.is(Items.POTION) && !stack.is(Items.SPLASH_POTION) && !stack.is(Items.LINGERING_POTION)) return false;
         PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        return contents.potion().map(holder -> {
-            String path = Objects.requireNonNull(holder.getKey()).location().getPath();
-            return path.startsWith("strong_") || path.startsWith("long_");
-        }).orElse(false);
+        return contents.potion().map(NMLPotions::isUpgraded).orElse(false);
     }
 
     @Unique
     private static Optional<Holder<Potion>> nml$getBasePotion(PotionContents contents) {
-        return contents.potion().flatMap(holder -> {
-            String path = Objects.requireNonNull(holder.getKey()).location().getPath();
-            if (path.startsWith("strong_")) {
-                return BuiltInRegistries.POTION.getHolder(ResourceLocation.withDefaultNamespace(path.substring("strong_".length())));
-            }
-            if (path.startsWith("long_")) {
-                return BuiltInRegistries.POTION.getHolder(ResourceLocation.withDefaultNamespace(path.substring("long_".length())));
-            }
-            return Optional.of(holder);
-        });
+        return contents.potion().flatMap(holder -> NMLPotions.isUpgraded(holder) ? NMLPotions.getBase(holder) : Optional.of(holder));
     }
 
     @Unique

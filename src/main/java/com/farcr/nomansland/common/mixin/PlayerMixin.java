@@ -18,10 +18,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,6 +33,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin implements PlayerExtension {
+    @Unique
+    private @Nullable LivingEntity nml$bandageTarget;
+
+    @Override
+    public @Nullable LivingEntity nml$getBandageTarget() {
+        return this.nml$bandageTarget;
+    }
+
+    @Override
+    public void nml$setBandageTarget(@Nullable LivingEntity target) {
+        this.nml$bandageTarget = target;
+    }
 
     @Inject(method = "getHurtSound", at = @At("HEAD"), cancellable = true)
     private void nml$getHurtSound(DamageSource source, CallbackInfoReturnable<SoundEvent> info) {

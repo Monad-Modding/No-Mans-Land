@@ -382,14 +382,7 @@ public class PotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock,
                 Containers.dropContents(level, pos, pot);
             }
 
-            if (pot.skipBreakEffects) {
-                if (pot.hasModifier(PotModifier.WAXED)) {
-                    pot.removeModifier(PotModifier.WAXED);
-                    pot.setChanged();
-                    Block.popResource(level, pos, pot.getPotAsItem());
-                    Block.popResource(level, pos, new ItemStack(Items.HONEYCOMB));
-                }
-            } else {
+            if (!pot.skipBreakEffects) {
                 if (!level.isClientSide) {
                     applyBreakEffects((ServerLevel) level, pos.getCenter(),
                             state, pot.variant, pot.getModifiers(),
@@ -499,6 +492,14 @@ public class PotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock,
             if (pot.hasModifier(PotModifier.WAXED) || willDropSelf) {
                 pot.skipBreakEffects = true;
                 pot.setChanged();
+            }
+
+            if (pot.hasModifier(PotModifier.WAXED) && !player.isCreative()) {
+                pot.removeModifier(PotModifier.WAXED);
+                Block.popResource(level, pos, new ItemStack(Items.HONEYCOMB));
+                if (!willDropSelf) {
+                    Block.popResource(level, pos, pot.getPotAsItem());
+                }
             }
         }
         return super.playerWillDestroy(level, pos, state, player);

@@ -31,7 +31,7 @@ public class RandomStrollGoalMixin {
             if (wardedSpacesData.isWarded(this.mob.level(), this.mob.blockPosition())) {
                 final Pair<BlockPos, Integer> pair = wardedSpacesData.getAffectingEffigyAt(this.mob.level(), this.mob.blockPosition());
 
-                if (pair != null) {
+                if (pair != null && pair.right() > 0) {
                     final BlockPos effigyPos = pair.left();
                     final int effigyRange = pair.right();
 

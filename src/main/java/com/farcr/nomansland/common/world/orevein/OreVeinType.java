@@ -84,8 +84,8 @@ import java.util.Optional;
 
         -- SHAPE CONTROLS --
         * "radius" of an individual ore vein
-        * or, if inverted is true, the radius of the "bubbles" formed between the veins.
-        * if inverted is true, then the value should probably be larger...
+        * or, if invert is true, the radius of the "bubbles" formed between the veins.
+        * if invert is true, then the value should probably be larger...
         * reasonable range = ~3 to ~64, but can theoretically be any positive number
         * a FloatProvider. defaults to 5.12, which is approximately vanilla's.
       "vein_radius": {
@@ -95,7 +95,7 @@ import java.util.Optional;
         * whether the ore veins should place in, kind of like, a vein-y manor, or a bubbly manor...
         * idk exactly how to describe this one. just try it and see
         * a boolean. defaults to false
-      "inverted": false,
+      "invert": false,
 
         -- BLOCK CONTROLS --
          * the condition in which the ore vein will place a block.

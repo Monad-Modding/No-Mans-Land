@@ -19,8 +19,7 @@ public class PacifiedAttackGoal extends NearestAttackableTargetGoal<Mob> {
 
     @Override
     public boolean canUse() {
-        super.canUse();
-        return mob.hasEffect(NMLEffects.PACIFIED);
+        return this.mob.hasEffect(NMLEffects.PACIFIED) && super.canUse();
     }
 
     @Override

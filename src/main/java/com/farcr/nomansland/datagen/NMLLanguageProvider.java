@@ -229,7 +229,9 @@ public class NMLLanguageProvider extends LanguageProvider {
         add("block.nomansland.maple_syrup_cauldron", "Cauldron Filled with Maple Syrup");
         add("block.nomansland.resin_oil_cauldron", "Cauldron Filled with Resin Oil");
         add("block.nomansland.milk_cauldron", "Cauldron Filled with Milk");
+        add("block.nomansland.inverted_bell.linked", "Successfully linked bell");
         add("block.nomansland.inverted_bell.bad_teleport", "The bell's ringing leaves you battered...");
+        add("block.nomansland.sconce_cupric_torch", "Sconce Cupric Torch");
         add("block_type.nomansland.trimmed_planks", "Trimmed %s Planks");
         add("block_type.nomansland.bookshelf", "%s Bookshelf");
         add("design.nomansland.tortoise", "Tortoise Shell");
@@ -245,6 +247,12 @@ public class NMLLanguageProvider extends LanguageProvider {
         add("item.nomansland.ancestral_oath_sword.refuse", "The sword refuses to violate its oath of pacifism...");
         add("nomansland.carving.hint", "Right Click to carve, Left Click to cancel");
 
+        add("commands.nomansland.sundog.started", "Sun dog started");
+        add("commands.nomansland.sundog.ended", "Sun dog ended");
+        add("commands.nomansland.meeting_point.none", "No meeting point exists in this world");
+        add("commands.nomansland.meeting_point.query", "Meeting point is at %s, %s");
+        add("commands.nomansland.meeting_point.set", "Meeting point moved to %s, %s");
+        add("commands.nomansland.meeting_point.reset", "Meeting point reset to its generated position");
         add("commands.nomansland.dream.start.pass", "Successfully started dream %s for %s.");
         add("commands.nomansland.dream.start.pass_count", "Successfully started dream %s for %s players.");
         add("commands.nomansland.dream.clear.fail", "Information about dream not found, nothing to clear.");

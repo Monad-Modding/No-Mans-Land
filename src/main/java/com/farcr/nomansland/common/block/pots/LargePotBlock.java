@@ -1,5 +1,6 @@
 package com.farcr.nomansland.common.block.pots;
 
+import com.farcr.nomansland.common.block.PartialEntityBlock;
 import com.mojang.serialization.MapCodec;
 import com.farcr.nomansland.common.blockentity.PotBlockEntity;
 import com.farcr.nomansland.common.entity.FallingPotEntity;
@@ -44,7 +45,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
-public class LargePotBlock extends PotBlock {
+public class LargePotBlock extends PotBlock implements PartialEntityBlock {
 
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     private static final VoxelShape LARGE_FALLBACK = Shapes.or(
@@ -192,8 +193,12 @@ public class LargePotBlock extends PotBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        if (isUpper(state)) return null;
-        return super.newBlockEntity(pos, state);
+        return this.hasBlockEntity(state) ? super.newBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    public boolean hasBlockEntity(BlockState state) {
+        return !isUpper(state);
     }
 
     private static final Map<VoxelShape, VoxelShape> UPPER_SHAPE_CACHE = new ConcurrentHashMap<>();

@@ -24,7 +24,7 @@ public class DeerRenderer extends MobRenderer<Deer, DeerModel<Deer>> {
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(Deer deer) {
-        return deer.isBaby() ? NoMansLand.location("textures/entity/deer/deer_brown.png") : NoMansLand.location("textures/entity/deer/deer_baby.png");
+        return deer.isBaby() ? NoMansLand.location("textures/entity/deer/deer_baby.png") : NoMansLand.location("textures/entity/deer/deer_brown.png");
     }
 
     @Override

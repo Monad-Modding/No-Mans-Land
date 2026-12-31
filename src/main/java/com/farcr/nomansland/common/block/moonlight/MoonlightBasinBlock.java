@@ -1,5 +1,6 @@
 package com.farcr.nomansland.common.block.moonlight;
 
+import com.farcr.nomansland.common.block.PartialEntityBlock;
 import com.farcr.nomansland.common.blockentity.MoonlightBasinBlockEntity;
 import com.farcr.nomansland.common.registry.NMLBlockEntities;
 import com.mojang.math.OctahedralGroup;
@@ -38,7 +39,7 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
-public class MoonlightBasinBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
+public class MoonlightBasinBlock extends BaseEntityBlock implements SimpleWaterloggedBlock, PartialEntityBlock
 {
 
 	@Nullable @Override
@@ -102,6 +103,20 @@ public class MoonlightBasinBlock extends BaseEntityBlock implements SimpleWaterl
 			rotateBoundingBox(BASIN_RIDGE_TOP, 3), BASIN_CENTER_COMPOSITE, rotateBoundingBox(BASIN_RIDGE_TOP, 1),
 			rotateBoundingBox(BASIN_RIDGE_TOP_LEFT, 3), rotateBoundingBox(BASIN_RIDGE_TOP, 2), rotateBoundingBox(BASIN_RIDGE_TOP_LEFT, 2)
 	};
+
+	public static final VoxelShape[] OUTLINES = new VoxelShape[VOXEL_SHAPE_MAP.length];
+
+	static {
+		VoxelShape full = Shapes.empty();
+
+		for (int i = 0; i < VOXEL_SHAPE_MAP.length; i++) {
+			full = Shapes.or(full, VOXEL_SHAPE_MAP[i].move(i % MULTIBLOCK_SIZE - 1, 0, i / MULTIBLOCK_SIZE - 1));
+		}
+
+		for (int i = 0; i < VOXEL_SHAPE_MAP.length; i++) {
+			OUTLINES[i] = full.move(1 - i % MULTIBLOCK_SIZE, 0, 1 - i / MULTIBLOCK_SIZE);
+		}
+	}
 
 	public static final IntegerProperty PART = IntegerProperty.create("part", 0, 8);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -177,7 +192,17 @@ public class MoonlightBasinBlock extends BaseEntityBlock implements SimpleWaterl
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return VOXEL_SHAPE_MAP[state.getOptionalValue(PART).orElse(MULTIBLOCK_CENTER)];
+		return OUTLINES[state.getValue(PART)];
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return VOXEL_SHAPE_MAP[state.getValue(PART)];
+	}
+
+	@Override
+	protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return VOXEL_SHAPE_MAP[state.getValue(PART)];
 	}
 
     /*
@@ -249,9 +274,12 @@ public class MoonlightBasinBlock extends BaseEntityBlock implements SimpleWaterl
 
 	@Override
 	public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-		if (blockState.getValue(PART) == MULTIBLOCK_CENTER)
-			return new MoonlightBasinBlockEntity(blockPos, blockState);
-		return null;
+		return this.hasBlockEntity(blockState) ? new MoonlightBasinBlockEntity(blockPos, blockState) : null;
+	}
+
+	@Override
+	public boolean hasBlockEntity(BlockState state) {
+		return state.getValue(PART) == MULTIBLOCK_CENTER;
 	}
 
 	protected FluidState getFluidState(BlockState state) {

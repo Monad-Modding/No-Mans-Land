@@ -132,9 +132,7 @@ public class NMLItems {
             () -> new AncientBronzeMaskItem(NMLArmorMaterials.ANCIENT_BRONZE_MASK, ArmorItem.Type.HELMET, new Properties()
                     .durability(ArmorItem.Type.HELMET.getDurability(10))
                     .rarity(Rarity.RARE)
-                    .component(DataComponents.UNBREAKABLE, new Unbreakable(false)
-                    ).component(NMLDataComponents.PUNCH_COOLDOWN, 0)
-                    .component(NMLDataComponents.PUNCH_COUNT, 0))
+                    .component(DataComponents.UNBREAKABLE, new Unbreakable(false)))
     );
 
     public static final Tier TIER_RITUAL = new ToolTier(

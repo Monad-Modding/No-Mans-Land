@@ -8,7 +8,7 @@
   "type": "farmersdelight:cutting",
   "ingredients": [
     {
-      "item": "nomansland:pine_door"
+      "item": "nomansland:pine_sign"
     }
   ],
   "result": [

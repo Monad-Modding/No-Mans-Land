@@ -1,6 +1,6 @@
 {
   "credit": "Made by Farcr",
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "nomansland:block/dungeon/spike_trap_top",

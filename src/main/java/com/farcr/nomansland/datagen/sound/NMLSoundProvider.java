@@ -145,8 +145,8 @@ public class NMLSoundProvider extends LodestoneBlockSoundEventSystem {
         add(NMLSounds.TORTOISE_EAT, s -> s.with(sound("minecraft:entity.player.burp", EVENT).pitch(0.8f)));
 
         //Explosives
-        add(NMLSounds.BOMB_THROW, s -> s.with(sound("minecraft:entity.splash_potion.throw", EVENT)));
-        add(NMLSounds.BOMB_FUSED, s -> s.with(sound("minecraft:entity.tnt.primed", EVENT)));
+        add(NMLSounds.BOMB_THROW, s -> s.subtitle("nomansland.subtitle.entity.explosive.throw").with(sound("minecraft:entity.splash_potion.throw", EVENT)));
+        add(NMLSounds.BOMB_FUSED, s -> s.subtitle("nomansland.subtitle.entity.explosive.fused").with(sound("minecraft:entity.tnt.primed", EVENT)));
 
         //Armor Equip (placeholder: vanilla equip sounds until unique audio lands)
         add(NMLSounds.TORTOISE_ARMOR_EQUIP, s -> s.with(sound("minecraft:item.armor.equip_turtle", EVENT)));

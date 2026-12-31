@@ -41,7 +41,10 @@ public class AncestralOathSwordClientExtensions implements IClientItemExtensions
     public static RenderTarget getRenderTarget() { return renderTarget; }
 
     private static float getGlintAnimateTime(ItemStack itemStack, float partialTick) {
-        return Math.max(itemStack.getOrDefault(NMLDataComponents.OATH_SWORD_USE_TIME, 0) - partialTick, 0f);
+        Long start = itemStack.get(NMLDataComponents.OATH_SWORD_GLINT_START);
+        if (start == null || Minecraft.getInstance().level == null) return 0;
+
+        return Math.clamp(MAX_GLINT_ANIMATE - (Minecraft.getInstance().level.getGameTime() - start) - partialTick, 0, MAX_GLINT_ANIMATE);
     }
 
     public float getGlintOpacity(ItemStack itemStack, LivingEntity livingEntity) {

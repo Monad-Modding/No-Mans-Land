@@ -16,6 +16,7 @@ import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 
 @EventBusSubscriber(modid = NoMansLand.MODID)
@@ -44,12 +45,12 @@ public class MobSpawnEvents {
                 serverLevel.addFreshEntity(frienderman);
             }
         }
+    }
 
-        if (Mods.FARMERSDELIGHT.isLoaded()
-            && event.getLevel() instanceof ServerLevel
-            && event.getEntity() instanceof Witch witch
-            && NMLConfig.WITCHES_EAT_STEW.get()) {
-            witch.goalSelector.addGoal(2, new WitchBowlStewGoal(witch, 1.0));
+    @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (Mods.FARMERSDELIGHT.isLoaded() && event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Witch witch && NMLConfig.WITCHES_EAT_STEW.get()) {
+            witch.goalSelector.addGoal(2, new WitchBowlStewGoal(witch, 1));
         }
     }
 }

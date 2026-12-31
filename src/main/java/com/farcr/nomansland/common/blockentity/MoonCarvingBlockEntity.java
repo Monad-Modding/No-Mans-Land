@@ -37,6 +37,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class MoonCarvingBlockEntity extends BlockEntity {
     public MoonCarvingBlockEntity(BlockPos pos, BlockState blockState) {
@@ -50,7 +51,7 @@ public class MoonCarvingBlockEntity extends BlockEntity {
     private static final DreamType MOONLIGHT_DREAM_TYPE
         = NMLDreamTypes.FRIEND_MOON_DREAM.get();
 
-    private final Map<Player, Integer> playerStareMap = new HashMap<>();
+    private final Map<UUID, Integer> playerStareMap = new HashMap<>();
     private boolean playerMeetsCondition(ServerPlayer player) {
         FriendMoon friendMoon = FriendMoon.getOrDefault(player.getServer().overworld());
         DreamStorage storage = DreamManager.getOrDefault(player.getServer()).getPlayerStorage(player);
@@ -86,8 +87,10 @@ public class MoonCarvingBlockEntity extends BlockEntity {
             Vec3 centerPos = Vec3.atCenterOf(pos);
             SubLevelAccess subLevel = SableCompanion.INSTANCE.getContaining(level, pos);
             double rangeSq = Mth.square(VISION_RANGE);
+            blockEntity.playerStareMap.keySet().removeIf(uuid -> level.getPlayerByUUID(uuid) == null);
+
             for (Player player : level.players()) {
-                Map<Player, Integer> map = blockEntity.playerStareMap;
+                Map<UUID, Integer> map = blockEntity.playerStareMap;
                 if (SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, centerPos, player.position()) <= rangeSq
                 && blockEntity.playerMeetsCondition((ServerPlayer) player)) {
                     Vec3 eyePos = player.getEyePosition();
@@ -108,10 +111,11 @@ public class MoonCarvingBlockEntity extends BlockEntity {
                     if (cast.getType() == HitResult.Type.BLOCK
                     && blockEntity.hitIsPartOfFormation(cast.getBlockPos(), pos, state)
                     && blockEntity.blockStateMeetsConditions(cast, pos, state)) {
-                        map.put(player, map.getOrDefault(player, 0) + 1);
-                        if (map.get(player) > STARE_AT_TICKS) {
-                            DreamStorage dreamStorage = DreamManager.getOrDefault(player.getServer())
-                                .getPlayerStorage((ServerPlayer) player);
+                        int stareTicks = map.merge(player.getUUID(), 1, Integer::sum);
+
+                        if (stareTicks > STARE_AT_TICKS) {
+                            DreamManager dreamManager = DreamManager.getOrDefault(player.getServer());
+                            DreamStorage dreamStorage = dreamManager.getPlayerStorage((ServerPlayer) player);
                             FriendMoon.getOrDefault(level.getServer().overworld())
                                 .resetCosmicBodyForPlayer(player);
                             dreamStorage.removeInformationAboutDream(MOONLIGHT_DREAM_TYPE);
@@ -119,6 +123,7 @@ public class MoonCarvingBlockEntity extends BlockEntity {
                                 MOONLIGHT_DREAM_TYPE,
                                 DREAM_TIME
                             );
+                            dreamManager.setDirty();
                             level.playSound(
                                 null, pos,
                                 NMLSounds.MOON_CARVING_ACTIVATE.get(),
@@ -129,10 +134,12 @@ public class MoonCarvingBlockEntity extends BlockEntity {
                                 new ClientboundZoomEffectPacket(70));
                             player.setData(NMLAttachmentTypes.LAST_MOON_CARVING_INTERACTION.get(), level.getGameTime());
                         }
-                    } else
-                        map.remove(player);
-                } else
-                    map.remove(player);
+                    } else {
+                        map.remove(player.getUUID());
+                    }
+                } else {
+                    map.remove(player.getUUID());
+                }
             }
         }
     }

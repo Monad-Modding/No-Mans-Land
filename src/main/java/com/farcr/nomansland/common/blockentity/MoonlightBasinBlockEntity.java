@@ -160,7 +160,7 @@ public class MoonlightBasinBlockEntity extends BlockEntity {
         }
     }
     public float getOfferingBeamIntensity(float partialTick) {
-        return Mth.lerp(partialTick, this.offeringBeamIntensity, this.previousOfferingBeamIntensity);
+        return Mth.lerp(partialTick, this.previousOfferingBeamIntensity, this.offeringBeamIntensity);
     }
 
     public float getOfferingPeakHeight(float partialTick) {

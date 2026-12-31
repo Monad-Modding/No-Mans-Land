@@ -86,7 +86,7 @@ public class MilkCauldron extends FourLayeredCauldronBlock {
             interacted = true;
             if (!level.isClientSide) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, Items.BUCKET.getDefaultInstance()));
-                BlockState newState = state.setValue(LEVEL, 3);
+                BlockState newState = state.setValue(LEVEL, 4);
                 level.setBlockAndUpdate(pos, newState);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(newState));
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS);

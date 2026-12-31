@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
-public class MoonCarvingBlock extends AncestralCarvingBlock implements EntityBlock {
+public class MoonCarvingBlock extends AncestralCarvingBlock implements PartialEntityBlock {
 
     public MoonCarvingBlock(Properties properties) {
         super(properties);
@@ -30,9 +30,12 @@ public class MoonCarvingBlock extends AncestralCarvingBlock implements EntityBlo
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        if (state.getValue(FORMATION) == CarvingFormation.THREE_1_1)
-            return new MoonCarvingBlockEntity(pos, state);
-        return null;
+        return this.hasBlockEntity(state) ? new MoonCarvingBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    public boolean hasBlockEntity(BlockState state) {
+        return state.getValue(FORMATION) == CarvingFormation.THREE_1_1;
     }
 
     // Write an access transformer or something idk duplicate code sucks

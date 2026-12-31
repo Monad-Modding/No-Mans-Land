@@ -24,7 +24,7 @@ public class TranslucentDustParticle extends TextureSheetParticle {
         float f = this.random.nextFloat() * 0.4F + 0.6F;
         this.rCol = this.randomizeColor(options.getRed(), f);
         this.gCol = this.randomizeColor(options.getGreen(), f);
-        this.bCol = this.randomizeColor(options.getGreen(), f);
+        this.bCol = this.randomizeColor(options.getBlue(), f);
         this.alpha = options.getAlpha();
     }
 

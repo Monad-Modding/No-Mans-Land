@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +50,8 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
     public boolean preventRegen;
     public long wobbleStartedAtTick;
     public @Nullable DecoratedPotBlockEntity.WobbleStyle lastWobbleStyle;
+    @Nullable
+    private Component name;
 
     public PotBlockEntity(BlockPos pos, BlockState state) {
         super(NMLBlockEntities.POT.get(), pos, state);
@@ -84,6 +87,9 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
             }
         }
         this.contents.save(tag, registries, ITEM_KEY);
+        if (this.name != null) {
+            tag.putString("CustomName", Component.Serializer.toJson(this.name, registries));
+        }
     }
 
     @Override
@@ -93,6 +99,9 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
             registries.lookupOrThrow(NMLRegistries.POT_VARIANT_KEY).get(ResourceKey.create(NMLRegistries.POT_VARIANT_KEY, ResourceLocation.parse(tag.getString("Variant")))).ifPresent(holder -> this.variant = holder.value());
         }
         this.contents.load(tag, registries, ITEM_KEY);
+        if (tag.contains("CustomName", Tag.TAG_STRING)) {
+            this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
+        }
     }
 
     public void restoreFromFallingBlock(CompoundTag tag, HolderLookup.Provider registries) {
@@ -108,6 +117,7 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
         if (level != null && variant != null) {
             Optional.ofNullable(level.registryAccess().registryOrThrow(NMLRegistries.POT_VARIANT_KEY).getKey(variant)).ifPresent(key -> {
                 components.set(NMLDataComponents.POT_VARIANT, key);
@@ -128,6 +138,7 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
     @Override
     protected void applyImplicitComponents(DataComponentInput componentInput) {
         super.applyImplicitComponents(componentInput);
+        this.name = componentInput.get(DataComponents.CUSTOM_NAME);
 
         Optional.ofNullable(componentInput.get(NMLDataComponents.POT_VARIANT)).ifPresent(key -> {
             level.registryAccess().registryOrThrow(NMLRegistries.POT_VARIANT_KEY)
@@ -166,6 +177,16 @@ public class PotBlockEntity extends BlockEntity implements RandomizableContainer
         tag.remove("PotionTableSeed");
         tag.remove("Modifiers");
         tag.remove("StoredPotion");
+        tag.remove("CustomName");
+    }
+
+    @Nullable
+    public Component getCustomName() {
+        return this.name;
+    }
+
+    public void setCustomName(@Nullable Component name) {
+        this.name = name;
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

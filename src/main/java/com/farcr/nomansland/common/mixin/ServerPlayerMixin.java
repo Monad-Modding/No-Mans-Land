@@ -54,14 +54,18 @@ public abstract class ServerPlayerMixin extends LivingEntityMixin {
         this.nml$updateClimbing();
 
         // Decrement player dream times whenever possible
-        Optional<DreamStorage> storage = DreamManager.getOrDefault(server)
-            .getPlayerStorageOptional(nml$Self);
+        DreamManager dreamManager = DreamManager.getOrDefault(server);
+        Optional<DreamStorage> storage = dreamManager.getPlayerStorageOptional(nml$Self);
         if (storage.isPresent()) {
             DreamStorage dreamStorage = storage.get();
             HashMap<DreamType, Integer> dreamStorageMap = dreamStorage.getDreamTimes();
             for (DreamType dreamType : dreamStorageMap.keySet()) {
                 int currentTime = dreamStorage.getTimeRemainingForDream(dreamType);
-                if (currentTime > 0) dreamStorage.setTimeRemainingForDream(dreamType, Math.max(currentTime - 1, 0));
+
+                if (currentTime > 0) {
+                    dreamStorage.setTimeRemainingForDream(dreamType, currentTime - 1);
+                    dreamManager.setDirty();
+                }
             }
         }
     }

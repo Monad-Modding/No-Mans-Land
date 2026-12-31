@@ -222,10 +222,6 @@ public class LivingUrn extends ThrowableBombEntity {
         Level level = level();
 
         if (level.isClientSide()) {
-            if (!onGround()) {
-                level.addParticle(getParticle(level), getX(), getY() + getBbHeight(), getZ(), 0, 0, 0);
-            }
-
             if (shakeTimer > 0) {
                 if (isTargetValid(targetMob)) {
                     if (bounceCooldown > 0) {
@@ -255,11 +251,6 @@ public class LivingUrn extends ThrowableBombEntity {
 
                 float delta = -normalizeAngle(roll);
                 roll += delta * 0.075f;
-            } else {
-                double motionLen = getDeltaMovement().lengthSqr();
-                if (motionLen > 0.01) {
-                    roll += Math.sqrt(motionLen) * 45;
-                }
             }
         }
 

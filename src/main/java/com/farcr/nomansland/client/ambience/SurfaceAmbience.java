@@ -28,10 +28,10 @@ public class SurfaceAmbience {
     private final BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos iteratorPos = new BlockPos.MutableBlockPos();
     public void tick(boolean shouldUpdate) {
-        minecraft.getProfiler().push(SURFACE_AMBIENCE_PROFILER);
-
         prevAboveGroundFactor = aboveGroundFactor;
         if (!shouldUpdate) return;
+
+        minecraft.getProfiler().push(SURFACE_AMBIENCE_PROFILER);
 
         ClientLevel level = minecraft.level;
         Camera camera = minecraft.gameRenderer.getMainCamera();

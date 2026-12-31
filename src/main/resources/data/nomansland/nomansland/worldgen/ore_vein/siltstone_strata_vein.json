@@ -30,7 +30,6 @@
     "type": "constant",
     "value": 40.0
   },
-  "inverted": true,
 
   "filler": {
     "state_provider": {

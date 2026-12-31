@@ -1198,7 +1198,7 @@
         "name": "entity.tnt.primed"
       }
     ],
-    "subtitle": "nomansland.subtitle.entity.bomb.fused"
+    "subtitle": "nomansland.subtitle.entity.explosive.fused"
   },
   "entity.bomb.throw": {
     "sounds": [
@@ -1207,7 +1207,7 @@
         "name": "entity.splash_potion.throw"
       }
     ],
-    "subtitle": "nomansland.subtitle.entity.bomb.throw"
+    "subtitle": "nomansland.subtitle.entity.explosive.throw"
   },
   "entity.buddy.ambient": {
     "sounds": [
