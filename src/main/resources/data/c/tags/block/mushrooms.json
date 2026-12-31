@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nomansland:mycelium_sprouts",
-    "nomansland:mycelium_growths"
+    "nomansland:field_mushroom",
+    "nomansland:shelf_mushroom"
   ]
 }

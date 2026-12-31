@@ -92,7 +92,7 @@ public class NoMansLand {
         if (Mods.BOATLOAD.isLoaded()) BoatloadIntegration.register();
         if (Mods.EVERYCOMP.isLoaded()) EveryCompatIntegration.register();
 
-        bus.register(new CreativeModeTabHandler());
+        bus.register(CreativeModeTabHandler.class);
         bus.addListener(NMLBlockEntities::addBlockEntities);
 
         container.registerConfig(ModConfig.Type.COMMON, NMLConfig.COMMON_CONFIG);

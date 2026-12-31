@@ -10,6 +10,8 @@
 - Improved warding effigy performance
 - Ancient pots now keep their name as a block, as a living pot, and as an item
 - Making paths and tilling now drops the plants and snow on top
+- Goats are now immune to icicles
+- Mushroom stew, rabbit stew and mushroom rice can now be made with any edible mushroom
 
 ### Fixes
 - Fixed possible server hangs with C2ME or Async
@@ -53,3 +55,7 @@
 - Fixed Map Atlases mapping dreams
 - Fixed monster anchors lagging the game with many queued mobs
 - Fixed queued mobs that split on death splitting over and over in a monster anchor
+- Fixed a crash with snowy frosted grass when MC2 is installed
+- Fixed a rare crash when creative tabs are built
+- Fixed crag rocks reaching down into the void on floating islands
+- Fixed the common mushroom block tag listing mycelium plants instead of mushrooms

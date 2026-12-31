@@ -23,7 +23,7 @@
       "item": "minecraft:carrot"
     },
     {
-      "item": "nomansland:field_mushroom"
+      "tag": "nomansland:edible_mushrooms"
     }
   ],
   "result": {

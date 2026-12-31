@@ -59,6 +59,7 @@ public class NMLTags {
     public static final TagKey<Biome> SPAWNS_BUDDY = createBiomeTag("entity/spawns_buddy");
 
     public static final TagKey<Block> SUPPORTS_ICICLE = createBlockTag("supports_icicle");
+    public static final TagKey<EntityType<?>> ICICLE_IMMUNE = createEntityTag("icicle_immune");
 
     public static final TagKey<Biome> CLASSIC_SOIL = createBiomeTag("classic_soil");
     public static final TagKey<Biome> IS_SHORELINE = createBiomeTag("is_shoreline");

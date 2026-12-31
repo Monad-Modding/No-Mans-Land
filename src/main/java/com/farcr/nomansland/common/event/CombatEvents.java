@@ -33,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 
 @EventBusSubscriber(modid = NoMansLand.MODID)
@@ -90,6 +91,13 @@ public class CombatEvents {
             } else {
                 helmet.set(NMLDataComponents.MASK_PUNCHES, new MaskPunches(punchCount + 1, time));
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onInvulnerabilityCheck(EntityInvulnerabilityCheckEvent event) {
+        if (event.getSource().is(NMLDamageTypes.ICICLE_PIERCE) && event.getEntity().getType().is(NMLTags.ICICLE_IMMUNE)) {
+            event.setInvulnerable(true);
         }
     }
 

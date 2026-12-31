@@ -10,10 +10,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:brown_mushroom"
+      "tag": "nomansland:edible_mushrooms"
     },
     {
-      "item": "nomansland:field_mushroom"
+      "tag": "nomansland:edible_mushrooms"
     },
     {
       "item": "minecraft:bowl"

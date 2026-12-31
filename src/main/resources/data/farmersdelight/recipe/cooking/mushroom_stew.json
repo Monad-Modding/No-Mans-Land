@@ -13,10 +13,10 @@
   "experience": 1.0,
   "ingredients": [
     {
-      "item": "minecraft:brown_mushroom"
+      "tag": "nomansland:edible_mushrooms"
     },
     {
-      "item": "nomansland:field_mushroom"
+      "tag": "nomansland:edible_mushrooms"
     }
   ],
   "recipe_book_tab": "meals",

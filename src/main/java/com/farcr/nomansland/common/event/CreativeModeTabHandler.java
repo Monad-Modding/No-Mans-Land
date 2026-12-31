@@ -35,7 +35,11 @@ import static net.minecraft.world.item.Items.*;
 
 public class CreativeModeTabHandler {
 
-    private BuildCreativeModeTabContentsEvent event;
+    private final BuildCreativeModeTabContentsEvent event;
+
+    public CreativeModeTabHandler(BuildCreativeModeTabContentsEvent event) {
+        this.event = event;
+    }
 
     private void insertBefore(Item existingEntry, ItemLikeDefinition<?, ?> newEntry) {
         insertBeforeStack(existingEntry.getDefaultInstance(), newEntry.stack());
@@ -47,7 +51,7 @@ public class CreativeModeTabHandler {
 
     private void insertBeforeStack(ItemStack anchor, ItemStack newStack) {
         event.remove(newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-        if (tabContains(event.getParentEntries(), anchor) && tabContains(event.getSearchEntries(), anchor)) {
+        if (this.event.getParentEntries().contains(anchor) && this.event.getSearchEntries().contains(anchor)) {
             event.insertBefore(anchor, newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         } else {
             event.accept(newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
@@ -56,18 +60,11 @@ public class CreativeModeTabHandler {
 
     private void insertAfterStack(ItemStack anchor, ItemStack newStack) {
         event.remove(newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-        if (tabContains(event.getParentEntries(), anchor) && tabContains(event.getSearchEntries(), anchor)) {
+        if (this.event.getParentEntries().contains(anchor) && this.event.getSearchEntries().contains(anchor)) {
             event.insertAfter(anchor, newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         } else {
             event.accept(newStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
-    }
-
-    private static boolean tabContains(Iterable<ItemStack> entries, ItemStack anchor) {
-        for (ItemStack stack : entries) {
-            if (ItemStack.isSameItemSameComponents(stack, anchor)) return true;
-        }
-        return false;
     }
 
     private static void generateBandageEffectTypes(BuildCreativeModeTabContentsEvent output, HolderLookup.RegistryLookup<Potion> potions, Item item, FeatureFlagSet featureFlag) {
@@ -104,8 +101,11 @@ public class CreativeModeTabHandler {
     }
 
     @SubscribeEvent
-    public void onBuildCreativeModeTabContents(final BuildCreativeModeTabContentsEvent event) {
-        this.event = event;
+    public static void onBuildCreativeModeTabContents(final BuildCreativeModeTabContentsEvent event) {
+        new CreativeModeTabHandler(event).addItems();
+    }
+
+    private void addItems() {
         ResourceKey<CreativeModeTab> tab = event.getTabKey();
 
         //Note about the methods "insertBefore and insertAfter"

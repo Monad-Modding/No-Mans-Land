@@ -108,7 +108,10 @@ public class CragRockFeature extends Feature<CragRockFeatureConfiguration> {
         for (int x = -range; x <= range; x++) {
             for (int z = -range; z <= range; z++) {
                 // height stuffs
-                int baseHeight = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX() + x, origin.getZ() + z) - depth - 1;
+                int groundHeight = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX() + x, origin.getZ() + z);
+                if (groundHeight <= level.getMinBuildHeight()) continue;
+
+                int baseHeight = groundHeight - depth - 1;
                 double topHeight = origin.getY() + height + NOISE.getValue((origin.getX() + x) * 0.05, 1000 + noiseSampleOffset, (origin.getZ() + z) * 0.05) * 2;
                 double maxYDistance = topHeight - (baseHeight + depth);
 
