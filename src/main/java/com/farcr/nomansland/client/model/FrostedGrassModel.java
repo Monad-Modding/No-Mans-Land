@@ -58,8 +58,8 @@ public class FrostedGrassModel extends BakedModelWrapper<BakedModel> {
     }
 
     @Override
-    public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
-        if (this.getSnowRenderTypes(RandomSource.create()).contains(renderType)) return TriState.TRUE;
+    public TriState useAmbientOcclusion(BlockState state, ModelData data, @Nullable RenderType renderType) {
+        if (renderType != null && this.getSnowRenderTypes(RandomSource.create()).contains(renderType)) return TriState.TRUE;
         return super.useAmbientOcclusion(state, data, renderType);
     }
 
